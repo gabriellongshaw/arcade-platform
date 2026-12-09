@@ -1,0 +1,174 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0.9rem 2.4rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-family: var(--font-family);
+  border: none;
+  border-radius: 100px;
+  cursor: pointer;
+  color: var(--button-text);
+  background: var(--button-bg);
+  min-width: 220px;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.button:hover,
+.button.hover {
+  background: var(--button-bg-hover);
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button svg {
+  flex-shrink: 0;
+  display: block;
+  transition: transform 0.2s ease;
+}
+
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0.8rem 1.8rem;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: var(--font-family);
+  border: none;
+  border-radius: 100px;
+  cursor: pointer;
+  color: var(--button-secondary-text);
+  background: var(--button-secondary-bg);
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.secondary-button > svg {
+  flex-shrink: 0;
+  display: block;
+  position: relative;
+  top: 1px;
+}
+
+.secondary-button:hover,
+.secondary-button.hover {
+  background: var(--button-secondary-bg-hover);
+}
+
+.secondary-button:active {
+  transform: scale(0.97);
+}
+
+.leave-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  min-width: 40px;
+  padding: 0 11px;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: var(--font-family);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--button-secondary-text);
+  background: var(--button-secondary-bg);
+  touch-action: manipulation;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.leave-button:hover,
+.leave-button.hover {
+  background: var(--button-secondary-bg-hover);
+}
+
+.leave-button:active {
+  transform: scale(0.97);
+}
+
+.leave-button svg {
+  transition: transform 0.2s ease;
+}
+
+.leave-label {
+  display: none;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--button-secondary-text);
+  background: var(--button-secondary-bg);
+  touch-action: manipulation;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.icon-button:hover,
+.icon-button.hover {
+  background: var(--button-secondary-bg-hover);
+}
+
+.icon-button:active {
+  transform: scale(0.97);
+}
+
+.button:disabled,
+.button:disabled:hover {
+  background: color-mix(in srgb, var(--button-bg) 45%, var(--bg));
+  color: color-mix(in srgb, var(--button-text) 85%, var(--bg));
+  cursor: default;
+}
+
+.button:disabled:active {
+  transform: none;
+}
+
+.tertiary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0.5rem 0.9rem;
+  border: none;
+  border-radius: 100px;
+  background: none;
+  color: var(--accent-strong);
+  font-family: var(--font-family);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.tertiary-button svg {
+  flex-shrink: 0;
+  display: block;
+}
+
+.tertiary-button:hover {
+  background: var(--secondary-bg);
+}
+
+.tertiary-button:active {
+  transform: scale(0.97);
+}

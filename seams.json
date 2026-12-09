@@ -1,0 +1,24 @@
+{
+  "comment": "Files the platform loads but every game has to provide. `npm run platform` fails if one is missing.",
+  "required": [
+    "assets/js/game/config.js",
+    "assets/js/game/controls.js",
+    "assets/js/game/sfx.js",
+    "assets/js/components/look.js",
+    "assets/js/core/cosmetics.js",
+    "assets/js/core/music.js",
+    "assets/js/core/profile.js",
+    "assets/css/variables.css",
+    "assets/css/components/board.css",
+    "assets/css/components/hud.css",
+    "assets/css/components/shop.css",
+    "assets/images/icon.svg",
+    "assets/images/icon-192.png",
+    "assets/images/icon-512.png",
+    "assets/images/icon-maskable-192.png",
+    "assets/images/icon-maskable-512.png",
+    "assets/images/apple-touch-icon.png",
+    "api/game.js",
+    "index.html"
+  ]
+}

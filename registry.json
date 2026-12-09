@@ -1,0 +1,26 @@
+{
+  "comment": "Every game in the arcade. The Firestore rules, the reserved usernames and the launcher are all driven from this list. `npm run new-game` adds to it.",
+  "firebaseProject": "dash-game-5bdf1",
+  "games": [
+    {
+      "id": "dash",
+      "name": "Dash",
+      "repo": "gabriellongshaw/Dash",
+      "url": "https://www.gabriellongshaw.co.uk/projects/Dash/",
+      "apiUrl": "https://dash-gamma-cyan.vercel.app/api/game",
+      "firestore": {
+        "publicRead": ["Board", "BoardThird"],
+        "publicReadWeeks": ["Weeks", "WeeksThird"],
+        "equipOwnProfile": true
+      }
+    },
+    {
+      "id": "flit",
+      "name": "Flit",
+      "repo": "gabriellongshaw/Flit",
+      "url": "https://www.gabriellongshaw.co.uk/projects/Flit/",
+      "apiUrl": "https://flit-tau.vercel.app/api/game",
+      "firestore": {}
+    }
+  ]
+}

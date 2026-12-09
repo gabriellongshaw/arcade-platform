@@ -1,0 +1,132 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--overlay-bg);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fadeIn 0.25s ease both;
+}
+
+.no-blur .overlay,
+.lite-blur .overlay {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.modal {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 26px 24px 20px;
+  text-align: center;
+  color: var(--modal-text);
+  background: var(--modal-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--shape-large);
+  box-shadow: var(--shadow-soft);
+  animation: popIn 0.45s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+.modal h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--meta-text);
+}
+
+.modal-score {
+  font-size: 3.4rem;
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge-best {
+  animation: badgePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s backwards, glowPulse 2.2s ease-out 1.2s infinite;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.stat-row {
+  display: flex;
+  width: 100%;
+  margin: 14px 0 10px;
+}
+
+.stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.modal .stat {
+  animation: fadeInUp 0.4s cubic-bezier(0.33, 1, 0.68, 1) backwards;
+}
+
+.modal .stat:nth-child(1) { animation-delay: 0.2s; }
+.modal .stat:nth-child(2) { animation-delay: 0.27s; }
+.modal .stat:nth-child(3) { animation-delay: 0.34s; }
+
+.stat + .stat {
+  border-left: 1px solid var(--border);
+}
+
+.stat-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--meta-text);
+}
+
+.modal .button,
+.modal .secondary-button {
+  width: 100%;
+  margin: 4px 0 0;
+}
+
+.modal-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.modal-row .secondary-button {
+  flex: 1;
+  margin: 4px 0 0;
+}
+
+.modal-note {
+  animation: fadeIn 0.4s ease 0.45s backwards;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--meta-text);
+}

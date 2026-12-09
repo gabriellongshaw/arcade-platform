@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="{{csp}}">
+  <script src="../assets/js/core/shell.js"></script>
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Change sound, blur and controls for {{name}}.">
+  <meta name="author" content="Gabriel Longshaw">
+  <title>{{name}} Settings</title>
+  <meta name="theme-color" content="{{theme.light}}" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="{{theme.dark}}" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/images/icon-192.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+  <link rel="stylesheet" href="../assets/css/components/screens.css">
+  <link rel="stylesheet" href="../assets/css/components/buttons.css">
+  <link rel="stylesheet" href="../assets/css/components/hud.css">
+  <link rel="stylesheet" href="../assets/css/components/account.css">
+  <link rel="stylesheet" href="../assets/css/components/shop.css">
+  <link rel="stylesheet" href="../assets/css/components/controls.css" data-controls-css>
+  <link rel="stylesheet" href="../assets/css/components/settings.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="page shop-page settings-page">
+    <div class="shop-scroll" id="scroll">
+      <div class="shop-inner">
+        <h1 class="shop-title">Settings</h1>
+        <section class="settings-card" aria-labelledby="set-sound">
+          <h2 class="settings-head" id="set-sound">Sound</h2>
+          <div class="settings-group" id="sound-group"></div>
+        </section>
+        <section class="settings-card" aria-labelledby="set-graphics">
+          <h2 class="settings-head" id="set-graphics">Graphics</h2>
+          <div class="settings-group" id="graphics-group"></div>
+          <p class="settings-note">Auto turns blur off on devices that struggle with it. Choose Off to save battery or On to always keep it.</p>
+        </section>
+        <section class="settings-card settings-controls" aria-labelledby="set-controls">
+          <div class="settings-head-row">
+            <h2 class="settings-head" id="set-controls">Controls</h2>
+            <button class="secondary-button compact" id="controls-reset" type="button">Reset</button>
+          </div>
+          <div id="controls-host"></div>
+        </section>
+        <section class="settings-card" aria-labelledby="set-about">
+          <h2 class="settings-head" id="set-about">About</h2>
+          <div class="settings-group">
+{{#if guide}}
+            <a class="sound-link" href="../guide/" id="about-guide"><span>How to play</span><span class="sound-link-arrow" aria-hidden="true">&rsaquo;</span></a>
+{{/if}}
+            <a class="sound-link" href="../privacy/" id="about-privacy"><span>Privacy</span><span class="sound-link-arrow" aria-hidden="true">&rsaquo;</span></a>
+            <a class="sound-link" href="../announcements/" id="about-news"><span>What&rsquo;s new</span><span class="sound-link-arrow" aria-hidden="true">&rsaquo;</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="shop-bar">
+      <div class="shop-blur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <button class="leave-button" id="back-btn" aria-label="Back to menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        <span class="leave-label">Menu</span>
+      </button>
+      <div class="shop-bar-right">
+        <div class="account" id="account"></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/pages/settings.js"></script>
+</body>
+</html>

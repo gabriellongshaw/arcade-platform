@@ -1,0 +1,267 @@
+@media (prefers-color-scheme: dark) {
+  .poll-tool.danger {
+    color: var(--hazard);
+  }
+  .poll-actions .danger {
+    color: var(--hazard);
+  }
+  .player-badge.star {
+    background: #3b2f0a;
+    color: #fcd34d;
+  }
+  .player-actions .danger {
+    color: var(--hazard);
+  }
+  .player-actions .secondary-button.on {
+    background: #3b2f0a;
+    color: #fcd34d;
+  }
+}
+
+@media (max-width: 479px) {
+  .account-btn {
+    width: 40px;
+    padding: 0;
+  }
+  .account-btn-label {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .home-top {
+    gap: 6px;
+  }
+  .home-nav,
+  .home-tools {
+    gap: 6px;
+  }
+  .home-top .nav-button,
+  .home-top .sound-btn,
+  .home-top .account-btn,
+  .home-top .account-chip {
+    min-width: 36px;
+    height: 36px;
+  }
+  .home-top .nav-button,
+  .home-top .sound-btn {
+    width: 36px;
+  }
+  .home-top .account-btn {
+    width: 36px;
+  }
+  .home-top .account-avatar {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@container homenav (min-width: 580px) {
+  .nav-button {
+    padding: 0 16px 0 12px;
+  }
+  .nav-label {
+    display: inline;
+  }
+}
+
+@media (min-width: 480px) {
+  .leave-label {
+    display: inline;
+  }
+  .leave-button {
+    padding: 0 16px 0 12px;
+  }
+  .modal {
+    padding: 30px 28px 24px;
+  }
+  .tab {
+    font-size: 0.9rem;
+  }
+  .account-chip {
+    justify-content: flex-start;
+    padding: 0 14px 0 5px;
+  }
+  .account-name {
+    display: inline;
+  }
+
+  .item-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .control-btn {
+    width: 80px;
+    height: 80px;
+  }
+  .control-jump {
+    width: 96px;
+    height: 96px;
+  }
+}
+
+@media (min-width: 768px) {
+  .hud {
+    padding-top: 18px;
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+  .score-block {
+    top: 16px;
+  }
+  .hint-title {
+    font-size: 1.9rem;
+  }
+  .credits-container {
+    font-size: 0.85rem;
+  }
+  .shop-bar {
+    padding-top: 18px;
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+  .home-top {
+    top: 18px;
+    left: 22px;
+    right: 22px;
+  }
+}
+
+@media (max-height: 480px) {
+  .home-content {
+    gap: 8px;
+    padding-bottom: 14dvh;
+  }
+  .home-content .button {
+    margin-top: 2px;
+  }
+}
+
+@media (max-height: 520px) {
+  .mode-screen {
+    justify-content: flex-start;
+    gap: 10px;
+    padding-top: 60px;
+  }
+  .mode-art {
+    margin-bottom: 4px;
+  }
+}
+
+@media (hover: hover) {
+  .button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--button-bg) 35%, transparent);
+  }
+  .secondary-button:hover,
+  .icon-button:hover,
+  .leave-button:hover {
+    transform: translateY(-1px);
+  }
+  .account-chip:hover .account-avatar {
+    transform: scale(1.1);
+  }
+  .item-card:hover {
+    transform: translateY(-3px);
+  }
+  .quest-card:hover,
+  .rank-row:hover {
+    transform: translateY(-2px);
+  }
+  .button:hover:active,
+  .secondary-button:hover:active,
+  .icon-button:hover:active,
+  .leave-button:hover:active,
+  .item-card:hover:active {
+    transform: scale(0.97);
+  }
+  .mode-card:hover {
+    transform: translateY(-3px);
+  }
+  .mode-card:hover:active {
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-content > *,
+  .mode-screen > *,
+  .shop-inner > *,
+  #play-btn,
+  .badge-dot,
+  .modal,
+  .modal .stat,
+  .modal-note,
+  .badge-best,
+  .account-menu,
+  .sound-menu,
+  .controls-overlay,
+  .controls-dialog,
+  .controls-slot.listening,
+  .controls-slot.listening .controls-slot-label,
+  .controls-slot.bound,
+  .nav-button,
+  .overlay.closing,
+  .overlay.closing .modal,
+  .account-menu.closing,
+  .sound-menu.closing,
+  .reveal,
+  .friend-row,
+  .friend-row.leaving,
+  .poll-card,
+  .poll-card.leaving,
+  .poll-card.skeleton > span,
+  .poll-option-row.entering,
+  .poll-option-row.leaving,
+  .poll-count.tick,
+  .poll-option.chosen .poll-check svg,
+  .friend-card.entering > *,
+  .friend-card.leaving > *,
+  .item-card,
+  .quest-card,
+  .quest-card::after,
+  .quest-bar span,
+  .quest-done svg,
+  .rank-row,
+  .rank-row::after,
+  .shop-action .button,
+  .shop-bar-right .coin-dot,
+  .coin-pill,
+  .countdown-num,
+  .account-entering,
+  .account-leaving {
+    animation: none;
+  }
+  .tab-pill,
+  .mode-card,
+  .mode-screen .key-chip,
+  .poll-fill,
+  .poll-check,
+  .poll-compose-icon svg,
+  .sound-pill,
+  .controls-slot,
+  .toast-action,
+  .page,
+  .toast,
+  .button,
+  .button svg,
+  .leave-button svg,
+  .account-avatar,
+  .sound-switch,
+  .sound-switch::after,
+  .sound-segment-btn {
+    transition: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .controls-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .controls-slots {
+    justify-content: space-between;
+  }
+  .controls-slot {
+    flex: 1;
+  }
+}

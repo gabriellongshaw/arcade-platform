@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="description" content="{{include privacy-description}}">
+  <meta name="author" content="Gabriel Longshaw">
+  <title>{{name}} Privacy</title>
+  <meta name="theme-color" content="{{theme.light}}" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="{{theme.dark}}" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/images/icon-192.png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components/legal.css">
+</head>
+<body class="legal-body">
+  <main class="legal">
+    <a class="legal-back" href="../">&larr; Back to {{name}}</a>
+    <h1>Privacy</h1>
+    <p>{{name}} is a free browser game made by Gabriel Longshaw. This page explains {{include privacy-about}}</p>
+    <h2>Your progress</h2>
+    <p>Guests are given an anonymous account so coins, items and quests are saved on the game's server. Signing in with {{include privacy-signin}} keeps that progress and lets you use it on other devices. A copy of your progress is also kept in your browser's local storage.</p>
+    <h2>What other players can see</h2>
+    <p>If you sign in, your leaderboard name, score and optionally your photo can be seen by others. You control this from your profile, including hiding yourself from the leaderboard, which removes your entries.</p>
+    <h2>Polls and feedback</h2>
+    <p>Votes on polls are linked to your account so each person can vote once. Only the totals are public, but {{name}}'s creator can see which accounts voted for which option. You can remove your vote or change it while a poll is open. Feedback and suggestion posts, and replies to any post, are public and show your username, the text you wrote and when you wrote it. You can edit or delete your own posts and delete your own replies at any time.</p>
+    <h2>Advertising</h2>
+    {{include privacy-ads}}
+    <h2>Services used</h2>
+    <p>{{name}} uses Firebase (Google) for sign-in and saves, and Vercel for the game's server. These services process the account details needed to run them.</p>
+    <h2>Contact</h2>
+    <p>Questions or requests to delete your data can be sent through <a href="https://www.gabriellongshaw.co.uk" target="_blank" rel="noopener">gabriellongshaw.co.uk</a>.</p>
+  </main>
+</body>
+</html>

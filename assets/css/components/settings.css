@@ -1,0 +1,117 @@
+.settings-page .shop-inner {
+  align-items: stretch;
+  max-width: 480px;
+}
+
+.settings-page .shop-title {
+  align-self: center;
+}
+
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  background: var(--card-bg);
+}
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0 0 0 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--meta-text);
+}
+
+.settings-head-row {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings-head-row .settings-head {
+  margin-bottom: 0;
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-note {
+  margin: 4px 12px 0;
+  line-height: 1.4;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--meta-text);
+}
+
+.settings-card .sound-segment {
+  grid-template-columns: repeat(3, 52px);
+}
+
+.settings-card .sound-pill {
+  width: 52px;
+}
+
+.settings-card .sound-option,
+.settings-card .sound-setting,
+.settings-card .sound-link {
+  box-sizing: border-box;
+  min-height: 46px;
+  font-size: 0.95rem;
+}
+
+.settings-card .sound-link {
+  text-decoration: none;
+}
+
+.settings-head-row .secondary-button.compact {
+  flex-shrink: 0;
+  padding: 0.4rem 1rem;
+  line-height: 1.2;
+}
+
+.settings-controls .controls-editor {
+  gap: 0;
+}
+
+.settings-controls .controls-body {
+  gap: 6px;
+}
+
+.settings-controls .controls-row {
+  padding: 10px 12px;
+}
+
+.settings-controls .controls-body {
+  overflow: visible;
+  padding-right: 0;
+}
+
+.settings-controls .controls-slot {
+  min-width: 56px;
+}
+
+.settings-controls .controls-head {
+  margin: 10px 0 0 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+
+.settings-controls .controls-note {
+  margin: 0 12px;
+}

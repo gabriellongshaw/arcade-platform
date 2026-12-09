@@ -1,0 +1,14 @@
+{
+  "name": "arcade-platform",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The shared platform behind every game: accounts, friends, polls, announcements, settings, styling and the server runtime.",
+  "engines": { "node": "22.x" },
+  "dependencies": { "firebase-admin": "^13.10.0" },
+  "scripts": {
+    "test": "node --test \"tools/tests/*.test.mjs\"",
+    "rules": "node tools/rules.mjs",
+    "new-game": "node tools/new-game.mjs"
+  }
+}

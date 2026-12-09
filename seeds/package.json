@@ -1,0 +1,14 @@
+{
+  "name": "{{id}}",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "dependencies": { "firebase-admin": "^13.10.0" },
+  "scripts": {
+    "start": "node scripts/platform/serve.mjs",
+    "test": "node scripts/platform/check.mjs && node --test \"tests/*.test.mjs\"",
+    "sw": "node scripts/platform/sw.mjs",
+    "platform": "node scripts/platform.mjs",
+    "release": "node scripts/platform/release.mjs"
+  }
+}

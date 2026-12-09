@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Run mode
+        type: choice
+        default: release
+        options:
+          - release
+          - dry-run
+          - backfill
+          - announce
+          - refresh
+          - remove-announcements-dry-run
+          - remove-announcements
+      bump:
+        description: For the release mode, force the size of the version bump (auto follows the commits)
+        type: choice
+        default: auto
+        options:
+          - auto
+          - major
+          - minor
+          - patch
+      above:
+        description: For the remove-announcements modes, delete release announcements for versions above this one
+        default: 1.17.0
+      count:
+        description: How many of the latest releases to announce or refresh (a number, or all)
+        default: all
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: git pull --rebase -q origin "${GITHUB_REF_NAME}" || true
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_SECRET: ${{ secrets.RELEASE_SECRET }}
+          MODE: ${{ inputs.mode }}
+          COUNT: ${{ inputs.count }}
+          ABOVE: ${{ inputs.above }}
+          BUMP: ${{ inputs.bump }}
+        run: |
+          case "$MODE" in
+            backfill) node scripts/platform/release.mjs --backfill ;;
+            refresh) node scripts/platform/release.mjs --backfill --refresh && node scripts/platform/release.mjs --announce --refresh --count="$COUNT" ;;
+            announce) node scripts/platform/release.mjs --announce --count="$COUNT" ;;
+            dry-run) node scripts/platform/release.mjs --dry ;;
+            remove-announcements-dry-run) node scripts/platform/remove-announcements.mjs --above="$ABOVE" ;;
+            remove-announcements) node scripts/platform/remove-announcements.mjs --above="$ABOVE" --yes ;;
+            *) node scripts/platform/release.mjs ${BUMP:+--bump=$BUMP} ;;
+          esac
+      - name: Publish version
+        if: inputs.mode == '' || inputs.mode == 'release'
+        run: |
+          if [ -n "$(git status --porcelain version.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add version.json
+            git commit -m "chore(release): update version [skip release]"
+            git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" || echo "version push skipped"
+          fi

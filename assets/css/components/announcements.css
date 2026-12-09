@@ -1,0 +1,130 @@
+.ann-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ann-form > .friend-input {
+  flex: none;
+  width: 100%;
+}
+
+.ann-form > .poll-text {
+  min-height: 140px;
+}
+
+.ann-kind-tabs .tab {
+  padding: 8px 2px;
+  font-size: 0.76rem;
+}
+
+.ann-pin {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--secondary-bg);
+  color: var(--meta-text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.ann-pin:active {
+  transform: scale(0.97);
+}
+
+.ann-pin.on {
+  background: var(--accent-strong);
+  color: var(--bg);
+}
+
+.ann-pinned {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ann-tag-event {
+  color: var(--tag-event);
+}
+
+.ann-tag-fix {
+  color: var(--tag-fix);
+}
+
+.ann-tag-news {
+  color: var(--tag-news);
+}
+
+.announcements-page .poll-body {
+  white-space: pre-wrap;
+}
+
+.ann-release {
+  align-self: flex-start;
+  text-decoration: none;
+}
+
+.ann-release svg {
+  flex: none;
+}
+
+.ann-version {
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
+}
+
+.ann-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 18px 0 8px;
+}
+
+.ann-page {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--button-secondary-bg);
+  color: var(--button-secondary-text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.ann-page:hover:not(:disabled):not(.on) {
+  background: var(--button-secondary-bg-hover);
+}
+
+.ann-page:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.ann-page.on {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--on-accent);
+  cursor: default;
+}
+
+.ann-page:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ann-page-gap {
+  min-width: 20px;
+  text-align: center;
+  color: var(--meta-text);
+}
