@@ -183,6 +183,7 @@ const PRECACHE = [
 
 const PREFIX = '{{id}}-';
 const CACHE = PREFIX + CACHE_VERSION;
+const HEALED = PREFIX + 'healed-1';
 const SCOPE = self.registration.scope;
 const NAV_TIMEOUT = 4000;
 
@@ -203,18 +204,25 @@ self.addEventListener('install', event => {
         if (!res.ok) throw new Error(`precache ${path}: ${res.status}`);
         return cache.put(keyFor(urlFor(path)), res);
       })).concat(fetch(urlFor('version.json'), { cache: 'reload' }).then(res => res.ok && cache.put(urlFor('version.json'), res)).catch(() => {})))
-    ).then(() => {
-      if (!self.registration.active) return self.skipWaiting();
+    ).then(() => caches.has(HEALED)).then(healed => {
+      if (!healed || !self.registration.active) return self.skipWaiting();
     })
   );
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches
-      .keys()
-      .then(keys => Promise.all(keys.filter(key => key.startsWith(PREFIX) && key !== CACHE).map(key => caches.delete(key))))
-      .then(() => self.clients.claim())
+    caches.keys().then(async keys => {
+      const first = !keys.includes(HEALED);
+      const old = keys.filter(key => key.startsWith(PREFIX) && key !== CACHE && key !== HEALED);
+      await Promise.all(old.map(key => caches.delete(key)));
+      if (first) await caches.open(HEALED);
+      await self.clients.claim();
+      if (first && old.length) {
+        const windows = await self.clients.matchAll({ type: 'window' });
+        windows.forEach(client => client.navigate(client.url).catch(() => {}));
+      }
+    })
   );
 });
 

@@ -70,9 +70,9 @@ const line = (c, hash = true) => {
 export function notesFor(list, from, to, date, repo) {
   const groups = [
     ['Breaking changes', list.filter(c => c.breaking)],
-    ['Features', list.filter(c => c.type === 'feat')],
-    ['Fixes', list.filter(c => c.type === 'fix' || c.type === 'perf')],
-    ['Maintenance', list.filter(c => MAINTENANCE.includes(c.type))]
+    ['Features', list.filter(c => c.type === 'feat' && !c.breaking)],
+    ['Fixes', list.filter(c => (c.type === 'fix' || c.type === 'perf') && !c.breaking)],
+    ['Maintenance', list.filter(c => MAINTENANCE.includes(c.type) && !c.breaking)]
   ];
   const parts = [`**Released:** ${date}`];
   groups.filter(([, items]) => items.length).forEach(([name, items]) => parts.push(`## ${name}\n\n${items.map(c => line(c)).join('\n')}`));

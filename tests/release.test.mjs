@@ -74,6 +74,15 @@ test('maintenance lines use the scope, or the type when there is none', () => {
   assert.match(notes, /- \*\*ui:\*\* add thing/);
 });
 
+test('a breaking change is listed once, under breaking changes only', () => {
+  const list = commits(['feat(platform)!: join the arcade', 'fix(ui): tabs']);
+  const notes = notesFor(list, 'v1.0.0', 'v2.0.0', '9 December 2026', 'me/dash');
+  assert.match(notes, /## Breaking changes\n\n- \*\*platform:\*\* join the arcade/);
+  assert.doesNotMatch(notes, /## Features/);
+  assert.equal(notes.match(/join the arcade/g).length, 1);
+  assert.match(notes, /## Fixes/);
+});
+
 test('a [major] marker forces a major release without ! or a footer', () => {
   assert.equal(forcedBump('feat: big change [major]'), 'major');
   assert.equal(forcedBump('fix: x\n\nbody [MINOR] and [patch]'), 'minor');
