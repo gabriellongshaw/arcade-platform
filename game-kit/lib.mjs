@@ -48,7 +48,7 @@ export function contentSecurityPolicy(game, { play = false } = {}) {
     "img-src 'self' data: https:",
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
-    `frame-src ${j('https://*.firebaseapp.com', 'https://accounts.google.com', extra.frame)}`,
+    `frame-src ${j("'self'", 'https://*.firebaseapp.com', 'https://accounts.google.com', extra.frame)}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -96,7 +96,7 @@ export function manifestFor(game) {
 }
 
 const SKIP_DIRS = new Set(['api', 'server', 'tests', 'scripts', 'partials', '.github']);
-const SKIP_FILES = new Set(['sw.js', 'version.json', 'package.json', 'package-lock.json', '404.html', 'platform.lock.json', 'vercel.json', 'README.md', 'DEVELOPMENT.md', 'player-notes.json', 'release-titles.json']);
+const SKIP_FILES = new Set(['sw.js', 'version.json', 'package.json', 'package-lock.json', '404.html', 'platform.lock.json', 'platform.json', 'vercel.json', 'README.md', 'DEVELOPMENT.md', 'player-notes.json', 'release-titles.json']);
 const CACHEABLE = new Set(['.html', '.css', '.js', '.json', '.svg', '.png', '.ttf', '.woff2', '.mp3', '.ogg', '.wav', '.glb', '.gltf', '.webp', '.jpg', '.jpeg']);
 
 export function precache(root) {

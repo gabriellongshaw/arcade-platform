@@ -26,6 +26,14 @@ body {
   transition: opacity 0.25s ease, background 0.2s ease;
 }
 
+@keyframes pageRescue {
+  to { opacity: 1; }
+}
+
+html:not(.ready) body {
+  animation: pageRescue 0.25s ease 4s forwards;
+}
+
 h1 {
   font-weight: 800;
   letter-spacing: 1px;

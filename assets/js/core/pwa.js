@@ -32,7 +32,45 @@ const make = (tag, className, text) => {
   return node;
 };
 
-function showUpdate(worker) {
+const SHOW_DELAY = 1200;
+const RECHECK = 30 * 60 * 1000;
+
+function dismissToast(style) {
+  const node = toast;
+  if (!node) return;
+  const done = () => {
+    node.remove();
+    style.remove();
+    if (toast === node) toast = null;
+  };
+  node.classList.add('leaving');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) done();
+  else setTimeout(done, 200);
+}
+
+function applyUpdate(reg, worker) {
+  let reloaded = false;
+  const reload = () => {
+    if (reloaded) return;
+    reloaded = true;
+    location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', reload, { once: true });
+  const waiting = reg.waiting || worker;
+  if (!waiting || waiting.state === 'activating' || waiting.state === 'activated' || waiting.state === 'redundant') {
+    reload();
+    return;
+  }
+  try {
+    waiting.postMessage({ type: 'SKIP_WAITING' });
+  } catch {
+    reload();
+    return;
+  }
+  setTimeout(reload, 3000);
+}
+
+function showUpdate(reg, worker) {
   if (toast || !document.body || window.top !== window.self) return;
   const style = document.createElement('style');
   style.textContent = STYLE;
@@ -45,23 +83,13 @@ function showUpdate(worker) {
   apply.type = 'button';
   apply.addEventListener('click', () => {
     apply.disabled = true;
-    apply.textContent = 'Updating\u2026';
-    navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
-    worker.postMessage({ type: 'SKIP_WAITING' });
+    apply.textContent = 'Updating…';
+    applyUpdate(reg, worker);
   });
   const dismiss = make('button', 'game-update-later', 'Later');
   dismiss.type = 'button';
   dismiss.setAttribute('aria-label', 'Dismiss update notice');
-  dismiss.addEventListener('click', () => {
-    const node = toast;
-    node.classList.add('leaving');
-    const done = () => {
-      node.remove();
-      style.remove();
-    };
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) done();
-    else setTimeout(done, 200);
-  });
+  dismiss.addEventListener('click', () => dismissToast(style));
   toast.append(text, make('div', 'game-update-actions'));
   toast.lastChild.append(apply, dismiss);
   document.head.append(style);
@@ -70,12 +98,22 @@ function showUpdate(worker) {
 
 function watch(reg) {
   const check = worker => {
-    if (worker && worker.state === 'installed' && navigator.serviceWorker.controller) showUpdate(worker);
+    if (!worker || worker.state !== 'installed' || !navigator.serviceWorker.controller) return;
+    setTimeout(() => {
+      if (reg.waiting === worker && worker.state === 'installed') showUpdate(reg, worker);
+    }, SHOW_DELAY);
   };
   check(reg.waiting);
   reg.addEventListener('updatefound', () => {
     const worker = reg.installing;
     if (worker) worker.addEventListener('statechange', () => check(worker));
+  });
+
+  let last = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || Date.now() - last < RECHECK) return;
+    last = Date.now();
+    reg.update().catch(() => {});
   });
 }
 

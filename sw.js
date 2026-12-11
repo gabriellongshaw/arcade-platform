@@ -183,7 +183,8 @@ const PRECACHE = [
 
 const PREFIX = '{{id}}-';
 const CACHE = PREFIX + CACHE_VERSION;
-const HEALED = PREFIX + 'healed-1';
+const HEALED = PREFIX + 'healed-2';
+let takingOver = false;
 const SCOPE = self.registration.scope;
 const NAV_TIMEOUT = 4000;
 
@@ -205,7 +206,10 @@ self.addEventListener('install', event => {
         return cache.put(keyFor(urlFor(path)), res);
       })).concat(fetch(urlFor('version.json'), { cache: 'reload' }).then(res => res.ok && cache.put(urlFor('version.json'), res)).catch(() => {})))
     ).then(() => caches.has(HEALED)).then(healed => {
-      if (!healed || !self.registration.active) return self.skipWaiting();
+      if (!healed || !self.registration.active) {
+        takingOver = !!self.registration.active;
+        return self.skipWaiting();
+      }
     })
   );
 });
@@ -218,9 +222,9 @@ self.addEventListener('activate', event => {
       await Promise.all(old.map(key => caches.delete(key)));
       if (first) await caches.open(HEALED);
       await self.clients.claim();
-      if (first && old.length) {
+      if (first && (takingOver || old.length)) {
         const windows = await self.clients.matchAll({ type: 'window' });
-        windows.forEach(client => client.navigate(client.url).catch(() => {}));
+        windows.filter(client => client.frameType !== 'nested').forEach(client => client.navigate(client.url).catch(() => {}));
       }
     })
   );

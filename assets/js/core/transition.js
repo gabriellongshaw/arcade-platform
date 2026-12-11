@@ -1,6 +1,8 @@
 import { audio, hosted } from './audio.js';
 
 export function initPageFadeIn() {
+  window.__gameReady = true;
+  document.documentElement.classList.add('ready');
   requestAnimationFrame(() => {
     document.body.style.opacity = '1';
   });
