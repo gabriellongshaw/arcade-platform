@@ -17,17 +17,21 @@ seams.json      files each game has to provide
 
 ## How a game uses it
 
-`npm run platform` in a game repo fetches this repo at the version pinned in the game's `platform.lock.json` and copies the files in. The copy is committed to the game, so a game always builds from its own history and nothing is fetched at deploy time. The lock records the version, commit and a hash of every copied file, and `npm test` in the game fails if one was edited locally.
+A game does not commit the platform. Every deploy runs `npm run build` in the game, which fetches this repo and copies the files in, so a new release reaches every game on its next deploy. The game's `platform.json` chooses the release: `"ref": "latest"` (default), `"1"` for the newest 1.x.y, or an exact tag such as `"v1.2.0"`. The copied files are listed in a generated block of the game's `.gitignore` and recorded, with a hash of each, in `platform.lock.json`; `npm test` in the game fails if one was edited locally. The only platform files a game commits are `scripts/platform.mjs` (the fetcher), `platform.json` and `vercel.json`.
 
 ```
-npm run platform                        re-sync the pinned version
-npm run platform -- --latest            move to the newest release (tag vX.Y.Z)
-npm run platform -- --ref v1.2.0        move to a specific version
+npm run platform                        fetch the release platform.json asks for
 npm run platform -- --from ../arcade-platform    use a local checkout while working on both
 npm run platform -- --check             show what would change
+npm run platform -- --untrack           one-off: remove copies git still tracks (then commit)
+npm run build                           what a deploy runs: fetch, overwrite, check
 ```
 
-Each game also has a weekly **Update platform** workflow that opens a pull request when there is a new release. Nothing changes until it is merged.
+`npm start` and `npm test` fetch the platform the first time, so a fresh clone works. If the platform repo is private, give the build a `PLATFORM_TOKEN` (a GitHub token that can read it).
+
+**Releasing.** Tag a release (`git tag v1.2.0 && git push --tags`). The **Redeploy games** workflow here runs the tests and then calls every deploy hook in the `DEPLOY_HOOKS` secret (one URL per line; Vercel: Project Settings > Git > Deploy Hooks, one per game and one for the launcher). Each game's own weekly test run also builds against the newest platform, so a release that would break a deploy is caught early. A deploy that fails its checks is not published, so the previous version stays live.
+
+**The launcher** is a plain site, not a game. Its `platform.json` has `"kind": "site"` and it fetches only what it shares with the games: the 404 page, the font and the button styles (`tools/sync-site.mjs`).
 
 To release the platform, tag it (`git tag v1.1.0 && git push --tags`). Games choose when to move.
 
@@ -97,7 +101,7 @@ copies a reference game's own files, renames them, syncs the platform in, adds t
 Platform files import game files (`../game/config.js`, `../core/cosmetics.js`), so they only run inside a game. Develop with a game checked out beside this repo:
 
 ```
-cd ../dash && npm run platform -- --from ../arcade-platform && npm test
+cd ../Dash && npm run platform -- --from ../arcade-platform && npm test
 ```
 
 `npm test` here covers the tools. The shared tests in `tests/` run inside each game.

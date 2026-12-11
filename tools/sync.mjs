@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { trackedAmong, untrack, writeIgnore } from './managed.mjs';
 import { CONFIG_PATH, loadConfig, manifestFor, precache, render, sha, walk, withCsp, withGameCss, withPrecache } from '../game-kit/lib.mjs';
 
 const PLATFORM = fileURLToPath(new URL('../', import.meta.url));
@@ -9,7 +10,10 @@ const args = process.argv.slice(2);
 const target = resolve(args.find(a => !a.startsWith('--') && args[args.indexOf(a) - 1] !== '--ref' && args[args.indexOf(a) - 1] !== '--source') || '.');
 const opt = name => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
 const checkOnly = args.includes('--check');
-const force = args.includes('--force');
+const deploy = args.includes('--deploy');
+const force = args.includes('--force') || deploy;
+const untrackAfter = args.includes('--untrack');
+const OWN = new Set(['scripts/platform.mjs']);
 
 const pkg = JSON.parse(readFileSync(join(PLATFORM, 'package.json'), 'utf8'));
 const seams = JSON.parse(readFileSync(join(PLATFORM, 'seams.json'), 'utf8')).required;
@@ -31,7 +35,7 @@ export async function plan(game, targetDir, view = {}) {
   for (const f of walk(join(PLATFORM, 'assets'))) take(`assets/${f}`, `assets/${f}`);
   for (const f of walk(join(PLATFORM, 'server'))) take(`server/${f}`, `server/${f}`);
   for (const f of walk(join(PLATFORM, 'tests'))) take(`tests/${f}`, `tests/${f}`);
-  for (const f of walk(join(PLATFORM, 'game-kit'))) files.set(f === 'platform.mjs' ? 'scripts/platform.mjs' : `scripts/platform/${f}`, read(join(PLATFORM, 'game-kit', f)));
+  for (const f of walk(join(PLATFORM, 'game-kit'))) if (f !== 'platform.mjs') files.set(`scripts/platform/${f}`, read(join(PLATFORM, 'game-kit', f)));
 
   const partial = name => {
     for (const dir of [join(targetDir, 'partials'), join(PLATFORM, 'partials')]) {
@@ -48,7 +52,7 @@ export async function plan(game, targetDir, view = {}) {
   return files;
 }
 
-const view = {};
+const view = { platformSource: pkg.repository };
 async function main() {
   if (!existsSync(join(target, CONFIG_PATH))) {
     console.error(`${CONFIG_PATH} not found in ${target}. Create the game first (see the platform README).`);
@@ -93,7 +97,7 @@ async function main() {
 
   const removals = [];
   for (const [path, hash] of Object.entries(old.files)) {
-    if (path in next || ejected.has(path)) continue;
+    if (path in next || ejected.has(path) || OWN.has(path)) continue;
     const file = join(target, path);
     if (!existsSync(file)) continue;
     if (sha(read(file)) === hash || force) removals.push(path);
@@ -133,12 +137,6 @@ async function main() {
   const swTemplate = readFileSync(join(PLATFORM, 'sw.js'), 'utf8').replace(/\{\{id\}\}/g, game.id);
   writeFileSync(join(target, 'sw.js'), withPrecache(swTemplate, precache(target)));
 
-  const lock = {
-    platform: { source: opt('--source') || (old.platform && old.platform.source) || null, ref: opt('--ref') || (old.platform && old.platform.ref) || null, version: pkg.version, commit },
-    files: Object.fromEntries(Object.entries(lockedHash).sort(([a], [b]) => (a < b ? -1 : 1)))
-  };
-  writeFileSync(lockFile, JSON.stringify(lock, null, 2));
-
   for (const f of walk(join(PLATFORM, 'seeds'))) {
     const dest = join(target, f);
     if (existsSync(dest)) continue;
@@ -146,6 +144,18 @@ async function main() {
     writeFileSync(dest, render(readFileSync(join(PLATFORM, 'seeds', f), 'utf8'), game, view, () => { throw new Error('seeds cannot include partials'); }, `seeds/${f}`));
     changed.push(`seed ${f}`);
   }
+
+  const lock = {
+    platform: { source: opt('--source') || (old.platform && old.platform.source) || pkg.repository || null, ref: opt('--ref') || (old.platform && old.platform.ref) || null, version: pkg.version, commit },
+    files: Object.fromEntries(Object.entries(lockedHash).sort(([a], [b]) => (a < b ? -1 : 1)))
+  };
+  writeFileSync(lockFile, JSON.stringify(lock, null, 2));
+
+  const managed = [...Object.keys(lockedHash), 'manifest.json', 'sw.js', 'platform.lock.json'];
+  if (writeIgnore(target, managed)) changed.push('update .gitignore');
+  const tracked = trackedAmong(target, managed);
+  if (tracked.length && untrackAfter) console.log(`untracked ${untrack(target, managed)} file(s) from git (they are fetched on deploy now); commit the removal`);
+  else if (tracked.length) console.log(`note: ${tracked.length} platform file(s) are still tracked by git. Run \`npm run platform -- --untrack\` once, then commit.`);
 
   const missing = seams.filter(s => !existsSync(join(target, s)));
   for (const c of changed) console.log(c);

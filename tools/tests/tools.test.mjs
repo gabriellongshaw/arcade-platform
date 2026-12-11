@@ -41,3 +41,70 @@ test('rules: default deny, shared collections closed, only listed collections op
   assert.ok(!rules.includes('flitBoard'));
   assert.match(rules, /match \/\{document=\*\*\} \{ allow read, write: if false; \}\s*\n\s*\}\n\}/);
 });
+test('CSP lets the shell frame the game pages it hosts', () => {
+  assert.match(contentSecurityPolicy(game), /frame-src 'self' /);
+});
+
+test('releases are picked from tags by "latest", a major, or a minor', async () => {
+  const { pickRelease } = await import('../../seeds/scripts/platform.mjs');
+  const tags = ['v1.0.0', 'v1.2.0', 'v1.10.1', 'v2.0.0', 'v1.10.0', 'nightly'];
+  assert.equal(pickRelease('latest', tags), 'v2.0.0');
+  assert.equal(pickRelease('1', tags), 'v1.10.1');
+  assert.equal(pickRelease('v1.2', tags), 'v1.2.0');
+  assert.equal(pickRelease('3', tags), null);
+  assert.equal(pickRelease('main', tags), null);
+});
+
+test('the ignore block is added once, replaced in place, and leaves other lines alone', async () => {
+  const { withIgnoreBlock } = await import('../managed.mjs');
+  const first = withIgnoreBlock('node_modules/\n', ['b.js', 'a.js']);
+  assert.match(first, /^node_modules\/\n\n# >>> platform files/);
+  assert.ok(first.indexOf('/a.js') < first.indexOf('/b.js'));
+  const second = withIgnoreBlock(`${first}.vercel/\n`, ['c.js']);
+  assert.equal(second.match(/>>> platform files/g).length, 1);
+  assert.ok(second.includes('/c.js') && !second.includes('/a.js') && second.includes('.vercel/'));
+});
+
+test('sync --deploy fills an empty game, ignores what it fetched, and a second run changes nothing', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'game-'));
+  mkdirSync(join(dir, 'assets/js/game'), { recursive: true });
+  writeFileSync(join(dir, 'assets/js/game/config.js'), readFileSync(new URL('./fixtures/config.js', import.meta.url)));
+  writeFileSync(join(dir, 'index.html'), '<!DOCTYPE html><html><head></head><body></body></html>');
+  const sync = [new URL('../sync.mjs', import.meta.url).pathname, dir, '--deploy'];
+  const run = argv => { try { return execFileSync(process.execPath, argv, { encoding: 'utf8', stdio: 'pipe' }); } catch (e) { return String(e.stdout); } };
+  run(sync);
+  for (const f of ['sw.js', 'manifest.json', 'shell.html', '404.html', 'scripts/platform/check.mjs', 'assets/js/core/shell.js', 'scripts/platform.mjs', 'platform.json']) assert.ok(existsSync(join(dir, f)), f);
+  const ignore = readFileSync(join(dir, '.gitignore'), 'utf8');
+  assert.match(ignore, /\/shell\.html/);
+  assert.match(ignore, /\/sw\.js/);
+  assert.doesNotMatch(ignore, /\/scripts\/platform\.mjs\n/, 'the fetcher stays committed');
+  assert.doesNotMatch(ignore, /\/platform\.json/, 'the platform choice stays committed');
+  const again = run(sync);
+  assert.match(again, /0 changed/);
+});
+
+test('sync-site gives a plain site the shared 404, font and buttons', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { existsSync, mkdtempSync, readFileSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'site-'));
+  writeFileSync(join(dir, 'platform.json'), JSON.stringify({ kind: 'site', id: 'arcade', name: 'Arcade' }));
+  execFileSync(process.execPath, [new URL('../sync-site.mjs', import.meta.url).pathname, dir], { stdio: 'pipe' });
+  const gameNotFound = readFileSync(new URL('../../pages/404.html', import.meta.url), 'utf8');
+  const siteNotFound = readFileSync(join(dir, '404.html'), 'utf8');
+  assert.equal(siteNotFound.replace(/ data-game="arcade" data-name="Arcade"/, ''), gameNotFound);
+  for (const f of ['assets/fonts/ProductSans-Regular.ttf', 'assets/css/fonts.css', 'assets/css/components/buttons.css', 'platform.registry.json', 'platform.lock.json']) assert.ok(existsSync(join(dir, f)), f);
+  assert.match(readFileSync(join(dir, '.gitignore'), 'utf8'), /\/404\.html/);
+});
+
+test('the update toast cannot be left doing nothing', () => {
+  const pwa = readFileSync(new URL('../../assets/js/core/pwa.js', import.meta.url), 'utf8');
+  assert.match(pwa, /state === 'activated'/, 'reload when the worker already took over');
+  assert.match(pwa, /setTimeout\(reload, \d+\)/, 'reload even if the worker never answers');
+  assert.match(pwa, /reg\.waiting === worker/, 'only announce a version that is really waiting');
+});

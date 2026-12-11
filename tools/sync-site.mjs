@@ -1,0 +1,76 @@
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { sha } from '../game-kit/lib.mjs';
+import { trackedAmong, untrack, writeIgnore } from './managed.mjs';
+
+const PLATFORM = fileURLToPath(new URL('../', import.meta.url));
+
+export const SITE_FILES = [
+  ['pages/404.html', '404.html'],
+  ['assets/fonts/ProductSans-Regular.ttf', 'assets/fonts/ProductSans-Regular.ttf'],
+  ['assets/css/fonts.css', 'assets/css/fonts.css'],
+  ['assets/css/components/buttons.css', 'assets/css/components/buttons.css'],
+  ['registry.json', 'platform.registry.json']
+];
+
+export function siteFiles(site) {
+  const files = new Map();
+  for (const [from, to] of SITE_FILES) {
+    let data = readFileSync(join(PLATFORM, from));
+    if (to.endsWith('.html')) data = String(data).replace(/<html\b([^>]*)>/i, (_, attrs) => `<html${attrs} data-game="${site.id}" data-name="${site.name}">`);
+    files.set(to, data);
+  }
+  return files;
+}
+
+function main() {
+  const args = process.argv.slice(2);
+  const opt = name => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
+  const target = resolve(args.find((a, i) => !a.startsWith('--') && !['--ref', '--source'].includes(args[i - 1])) || '.');
+  const configFile = join(target, 'platform.json');
+  if (!existsSync(configFile)) {
+    console.error(`platform.json not found in ${target}.`);
+    process.exit(1);
+  }
+  const site = JSON.parse(readFileSync(configFile, 'utf8'));
+  if (!site.id || !site.name) {
+    console.error('platform.json needs an "id" and a "name" for the site.');
+    process.exit(1);
+  }
+  const pkg = JSON.parse(readFileSync(join(PLATFORM, 'package.json'), 'utf8'));
+  const commit = (() => {
+    try {
+      return execFileSync('git', ['-C', PLATFORM, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    } catch {
+      return null;
+    }
+  })();
+
+  const files = siteFiles(site);
+  const changed = [];
+  for (const [path, data] of files) {
+    const file = join(target, path);
+    if (!existsSync(file) || sha(readFileSync(file)) !== sha(data)) changed.push(path);
+    if (args.includes('--check')) continue;
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, data);
+  }
+  if (args.includes('--check')) {
+    changed.forEach(c => console.log(`update ${c}`));
+    console.log(changed.length ? `${changed.length} change(s) pending` : 'platform is up to date');
+    process.exit(changed.length ? 1 : 0);
+  }
+
+  const lock = { platform: { source: opt('--source') || site.source || pkg.repository, ref: opt('--ref'), version: pkg.version, commit }, files: Object.fromEntries([...files].map(([p, d]) => [p, sha(d)])) };
+  writeFileSync(join(target, 'platform.lock.json'), JSON.stringify(lock, null, 2));
+  const managed = [...files.keys(), 'platform.lock.json'];
+  writeIgnore(target, managed);
+  if (args.includes('--untrack')) console.log(`untracked ${untrack(target, managed)} file(s) from git (they are fetched on deploy now); commit the removal`);
+  else if (trackedAmong(target, managed).length) console.log('note: some platform files are still tracked by git. Run `npm run platform -- --untrack` once, then commit.');
+  changed.forEach(c => console.log(`${existsSync(join(target, c)) ? 'sync' : 'add'} ${c}`));
+  console.log(`${site.id}: platform ${pkg.version}${commit ? ` (${commit})` : ''}, ${files.size} files`);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

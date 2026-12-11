@@ -24,6 +24,10 @@ if (existsSync(out)) {
   process.exit(1);
 }
 
+if (!existsSync(join(from, 'platform.lock.json'))) {
+  console.error(`${from} has no platform files yet. Run \`npm run platform\` there first (platform files are fetched, not committed).`);
+  process.exit(1);
+}
 const lock = JSON.parse(readFileSync(join(from, 'platform.lock.json'), 'utf8'));
 const refId = readFileSync(join(from, 'assets/js/game/config.js'), 'utf8').match(/id: '([a-z0-9]+)'/)[1];
 const refName = readFileSync(join(from, 'assets/js/game/config.js'), 'utf8').match(/\n  name: '([^']+)'/)[1];
@@ -55,8 +59,7 @@ let cfg = readFileSync(cfgFile, 'utf8');
 cfg = cfg.replace(/gabriellongshaw\/[A-Za-z0-9-]+'/, `gabriellongshaw/${name.replace(/\s+/g, '-')}'`).replace(/apiUrl: '[^']*'/, `apiUrl: 'https://${id}-api.vercel.app/api/game'`).replace(/siteUrl: '[^']*'/, `siteUrl: 'https://www.gabriellongshaw.co.uk/projects/${name.replace(/\s+/g, '-')}/'`);
 writeFileSync(cfgFile, cfg);
 
-writeFileSync(join(out, 'platform.lock.json'), JSON.stringify({ platform: lock.platform, files: {} }));
-execFileSync(process.execPath, [join(PLATFORM, 'tools/sync.mjs'), out, '--force', ...(lock.platform.ref ? ['--ref', lock.platform.ref] : []), ...(lock.platform.source ? ['--source', lock.platform.source] : [])], { stdio: 'inherit' });
+execFileSync(process.execPath, [join(PLATFORM, 'tools/sync.mjs'), out, '--deploy', ...(lock.platform.ref ? ['--ref', lock.platform.ref] : []), ...(lock.platform.source ? ['--source', lock.platform.source] : [])], { stdio: 'inherit' });
 
 registry.games.push({ id, name, repo: `gabriellongshaw/${name.replace(/\s+/g, '-')}`, url: `https://www.gabriellongshaw.co.uk/projects/${name.replace(/\s+/g, '-')}/`, apiUrl: `https://${id}-api.vercel.app/api/game`, firestore: {} });
 writeFileSync(registryFile, JSON.stringify(registry, null, 2));
@@ -65,7 +68,7 @@ const launcher = opt('launcher');
 if (launcher) {
   const file = join(launcher, 'games.json');
   const list = JSON.parse(readFileSync(file, 'utf8'));
-  list.games.push({ id, name, tagline: 'A new game.', url: registry.games.at(-1).url, accent: '#7c5cff', icon: `icons/${id}.svg` });
+  list.games.push({ id, name, tagline: 'A new game.', url: registry.games.at(-1).url, accent: '#7c5cff', strong: '#5b3fd6', light: '#f6f3ff', dark: '#100d1f', icon: `icons/${id}.svg` });
   writeFileSync(file, JSON.stringify(list, null, 2));
   console.log(`Added to ${file}. Put an icon at ${join(launcher, `icons/${id}.svg`)}.`);
 }

@@ -52,6 +52,8 @@ jobs:
         with:
           node-version: 22
       - run: git pull --rebase -q origin "${GITHUB_REF_NAME}" || true
+      - name: Fetch the platform
+        run: node scripts/platform.mjs --deploy
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

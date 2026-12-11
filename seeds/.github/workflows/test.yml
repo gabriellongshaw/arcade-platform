@@ -5,6 +5,8 @@ on:
   push:
     branches-ignore: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '0 7 * * 1'
 
 jobs:
   test:
@@ -15,4 +17,5 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
+      - run: npm run build
       - run: npm test

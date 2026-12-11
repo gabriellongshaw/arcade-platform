@@ -5,8 +5,11 @@
   "engines": { "node": "22.x" },
   "dependencies": { "firebase-admin": "^13.10.0" },
   "scripts": {
+    "prestart": "node scripts/platform.mjs --if-missing",
     "start": "node scripts/platform/serve.mjs",
+    "pretest": "node scripts/platform.mjs --if-missing",
     "test": "node scripts/platform/check.mjs && node --test \"tests/*.test.mjs\"",
+    "build": "node scripts/platform.mjs --deploy && node scripts/platform/check.mjs",
     "sw": "node scripts/platform/sw.mjs",
     "platform": "node scripts/platform.mjs",
     "release": "node scripts/platform/release.mjs"
