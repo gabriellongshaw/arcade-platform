@@ -29,11 +29,17 @@ npm run build                           what a deploy runs: fetch, overwrite, ch
 
 `npm start` and `npm test` fetch the platform the first time, so a fresh clone works. If the platform repo is private, give the build a `PLATFORM_TOKEN` (a GitHub token that can read it).
 
-**Releasing.** Tag a release (`git tag v1.2.0 && git push --tags`). The **Redeploy games** workflow here runs the tests and then calls every deploy hook in the `DEPLOY_HOOKS` secret (one URL per line; Vercel: Project Settings > Git > Deploy Hooks, one per game and one for the launcher). Each game's own weekly test run also builds against the newest platform, so a release that would break a deploy is caught early. A deploy that fails its checks is not published, so the previous version stays live.
+**Releasing.** Every push to `main` runs the **Release** workflow here (`.github/workflows/release.yml`). It runs the tests, reads the conventional commits since the last tag (`feat` is a minor release, `fix` a patch, `!` or `[major]` a major one; `chore`, `docs`, `style`, `refactor`, `test`, `ci` and `[skip release]` do not release), creates the tag and a GitHub release with notes, and then calls **Redeploy games**, which runs the tests and every deploy hook in the `DEPLOY_HOOKS` secret (one URL per line; Vercel: Project Settings > Git > Deploy Hooks, one per game and one for the launcher). The version is the tag; `release.json` holds the name and repository. Pushing a tag by hand (`git tag v1.2.0 && git push --tags`) still runs Redeploy games on its own. Each game's own weekly test run also builds against the newest platform, so a release that would break a deploy is caught early. A deploy that fails its checks is not published, so the previous version stays live.
 
-**The launcher** is a plain site, not a game. Its `platform.json` has `"kind": "site"` and it fetches only what it shares with the games: the 404 page, the font and the button styles (`tools/sync-site.mjs`).
+The launcher and the games use the same release script (`game-kit/release.mjs`), so all of them version the same way. Games also post an announcement; the platform and the launcher do not.
 
-To release the platform, tag it (`git tag v1.1.0 && git push --tags`). Games choose when to move.
+**Past tags and releases.** Run the Release workflow by hand (Actions, Release, Run workflow) with mode `history-dry-run` to list the tags it would create from the commit history (one per day of work, or one per commit with `group` = `commit`; versions start at `v0.1.0` and stay below `1.0.0`). Mode `history` creates those tags and then a release for each. Mode `backfill` creates releases for tags that have none, and `refresh` rewrites existing release notes. History only tags commits before the first existing tag.
+
+**The launcher** is a plain site, not a game. Its `platform.json` has `"kind": "site"` and it fetches only what it shares with the games: the 404 page, the font and the button styles, the sign-in code (`assets/js/site/`, which uses the same Firebase project and `assets/js/core/cloud.js` as the games, so one sign-in works across them) the blur code (`assets/js/core/graphics.js`, `assets/js/components/blur-setting.js`) and the release script (`tools/sync-site.mjs`). It does not run any game code.
+
+**Linking the games and the launcher.** `CLOUD.arcade` in `assets/js/core/cloud.js` holds the launcher's name and address. The account menu in every game has a More games item, and any link marked `data-arcade` (the More games button on a game's home page) is pointed at it. They use `target="_top"` because the games run inside a wrapper frame.
+
+The platform releases itself on every push to `main` (see Releasing). Games choose when to move.
 
 ## What a game must provide (the seams)
 
