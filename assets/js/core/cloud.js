@@ -9,5 +9,7 @@ export const CLOUD = {
     measurementId: 'G-9DNJ91WJFK'
   },
 
+  arcade: { name: 'Arcade', url: 'https://www.gabriellongshaw.co.uk/Arcade/' },
+
   origins: ['https://gabriellongshaw.co.uk', 'https://www.gabriellongshaw.co.uk']
 };
