@@ -68,8 +68,8 @@ const launcher = opt('launcher');
 if (launcher) {
   const file = join(launcher, 'games.json');
   const list = JSON.parse(readFileSync(file, 'utf8'));
-  list.games.push({ id, name, tagline: 'A new game.', url: registry.games.at(-1).url, accent: '#7c5cff', strong: '#5b3fd6', light: '#f6f3ff', dark: '#100d1f', icon: `icons/${id}.svg` });
+  list.games.push({ id, name, tagline: 'A new game.', url: registry.games.at(-1).url, accent: '#7c5cff', strong: '#5b3fd6', light: '#f6f3ff', dark: '#100d1f', icon: `assets/images/games/${id}.svg` });
   writeFileSync(file, JSON.stringify(list, null, 2));
-  console.log(`Added to ${file}. Put an icon at ${join(launcher, `icons/${id}.svg`)}.`);
+  console.log(`Added to ${file}. Put an icon at ${join(launcher, `assets/images/games/${id}.svg`)}.`);
 }
 console.log(`\nCreated ${out}\nNext: replace the gameplay, then regenerate the Firestore rules (npm run rules) if it reads anything directly.`);
