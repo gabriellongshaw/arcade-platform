@@ -117,6 +117,12 @@
   background: var(--secondary-bg);
 }
 
+a.account-menu-item {
+  display: block;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
 .toast {
   position: fixed;
   left: 50%;

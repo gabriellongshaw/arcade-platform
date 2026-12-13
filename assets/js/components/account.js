@@ -1,4 +1,5 @@
 import { GAME } from '../game/config.js';
+import { CLOUD } from '../core/cloud.js';
 import { profile } from '../core/profile.js';
 import { hideEl, isQuiet, reducedMotion, showEl } from '../core/motion.js';
 import { navigateTo } from '../core/transition.js';
@@ -68,7 +69,15 @@ const GOOGLE_ICON =
 const USER_ICON =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
 
+export function wireArcadeLinks(scope = document) {
+  scope.querySelectorAll('[data-arcade]').forEach(link => {
+    link.href = CLOUD.arcade.url;
+    link.target = '_top';
+  });
+}
+
 export function mountAccount(el, root = '../') {
+  wireArcadeLinks();
   let lastError = null;
   let mode = null;
   let chip = null;
@@ -111,6 +120,12 @@ export function mountAccount(el, root = '../') {
       });
       menu.appendChild(mine);
     }
+    const arcade = document.createElement('a');
+    arcade.className = 'account-menu-item';
+    arcade.href = CLOUD.arcade.url;
+    arcade.target = '_top';
+    arcade.textContent = 'More games';
+    menu.appendChild(arcade);
     const out = document.createElement('button');
     out.className = 'account-menu-item';
     out.textContent = 'Sign out';
