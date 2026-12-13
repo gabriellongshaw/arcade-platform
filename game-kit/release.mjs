@@ -1,9 +1,18 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { loadConfig } from './lib.mjs';
-import { SEMVER, parseCommit, bumpFor, newest, nextVersion, headline, playerNotes, playerTitle, notesFor as buildNotes } from './release-lib.mjs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { SEMVER, parseCommit, bumpFor, newest, nextVersion, headline, playerNotes, playerTitle, planHistory, notesFor as buildNotes } from './release-lib.mjs';
 
-const GAME = await loadConfig(process.cwd());
+async function loadRelease(root) {
+  const file = `${root}/release.json`;
+  if (existsSync(file)) {
+    const site = JSON.parse(readFileSync(file, 'utf8'));
+    return { id: site.id, name: site.name, apiUrl: null, release: { repo: site.repo, tagPrefix: site.tagPrefix || 'v' }, versionFile: site.versionFile === undefined ? null : site.versionFile };
+  }
+  const { loadConfig } = await import('./lib.mjs');
+  return { ...(await loadConfig(root)), versionFile: 'version.json' };
+}
+
+const GAME = await loadRelease(process.cwd());
 const NS = GAME.release.tagPrefix.replace(/v$/, '');
 const SCOPE = [];
 const real = tag => (SEMVER.test(tag) ? NS + tag : tag);
@@ -17,6 +26,13 @@ const apiUrl = process.env.GAME_API_URL || GAME.apiUrl;
 const secret = process.env[`${GAME.id.toUpperCase()}_RELEASE_SECRET`] || process.env.RELEASE_SECRET || '';
 const dry = process.argv.includes('--dry');
 const backfill = process.argv.includes('--backfill');
+const historyMode = process.argv.includes('--tag-history');
+const groupArg = process.argv.find(arg => arg.startsWith('--group='));
+const group = groupArg ? groupArg.slice(8).trim().toLowerCase() : 'day';
+if (!['day', 'commit'].includes(group)) {
+  console.error(`--group must be day or commit, not "${group}"`);
+  process.exit(1);
+}
 const announceMode = process.argv.includes('--announce');
 const refresh = process.argv.includes('--refresh');
 const bumpArg = process.argv.find(arg => arg.startsWith('--bump='));
@@ -31,8 +47,9 @@ const count = countValue === 'all' || countValue === '' ? Infinity : Math.max(1,
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).trim();
 
-const titles = JSON.parse(readFileSync(`${GAME_DIR}release-titles.json`, 'utf8'));
-const written = JSON.parse(readFileSync(`${GAME_DIR}player-notes.json`, 'utf8'));
+const optional = name => (existsSync(`${GAME_DIR}${name}`) ? JSON.parse(readFileSync(`${GAME_DIR}${name}`, 'utf8')) : {});
+const titles = optional('release-titles.json');
+const written = optional('player-notes.json');
 const announcementFor = (tag, commits) => ({
   title: playerTitle(tag, commits, written[tag], titles[tag], GAME.name),
   body: playerNotes(commits, written[tag])
@@ -101,11 +118,13 @@ async function announce(version, title, body, at, update) {
   if (!res.ok) throw new Error(`announcement failed: ${res.status} ${await res.text()}`);
 }
 
-const writeVersion = version => writeFileSync(`${GAME_DIR}version.json`, JSON.stringify({ version: version.slice(1) }, null, 2));
+const writeVersion = version => {
+  if (GAME.versionFile) writeFileSync(`${GAME_DIR}${GAME.versionFile}`, JSON.stringify({ version: version.slice(1) }, null, 2));
+};
 
 function baseTag(head, reachable) {
   try {
-    const near = bare(git('describe', '--tags', '--abbrev=0', '--match', `${NS}v[0-9]*`, head));
+    const near = bare(execFileSync('git', ['describe', '--tags', '--abbrev=0', '--match', `${NS}v[0-9]*`, head], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim());
     if (SEMVER.test(near)) {
       const same = git('tag', '--points-at', real(near) + '^{commit}').split('\n').filter(mine).map(bare);
       return newest(same.length ? same : [near]);
@@ -217,12 +236,55 @@ async function backfillAll() {
   }
 }
 
+async function tagHistory() {
+  const existing = tags();
+  const firstTagged = existing.length ? existing[0] : null;
+  const end = firstTagged ? real(firstTagged) : 'HEAD';
+  const raw = git('log', '--first-parent', '--reverse', '--format=%H%x1f%ct%x1f%s%x1f%b%x1e', end);
+  const entries = raw
+    .split('\x1e')
+    .map(entry => entry.trim())
+    .filter(Boolean)
+    .map(entry => {
+      const [sha, time, subject, body = ''] = entry.split('\x1f');
+      return { sha, time: Number(time) * 1000, subject, body };
+    });
+  if (firstTagged) entries.pop();
+  const steps = planHistory(entries, { group });
+  if (!steps.length) {
+    console.log('nothing to tag: no release-worthy commits before the first existing tag');
+    return;
+  }
+  const taken = new Set(existing);
+  if (firstTagged) {
+    const key = tag => SEMVER.exec(tag).slice(1).map(Number);
+    const [a, b] = [key(steps[steps.length - 1].version), key(firstTagged)];
+    if (a[0] > b[0] || (a[0] === b[0] && (a[1] > b[1] || (a[1] === b[1] && a[2] >= b[2])))) {
+      throw new Error(`The plan reaches ${steps[steps.length - 1].version}, which is not below the first existing tag ${firstTagged}. Delete the old tags or tag history with --group=day on a clean slate.`);
+    }
+  }
+  for (const step of steps) {
+    if (taken.has(step.version)) throw new Error(`${step.version} already exists; the plan clashes with an existing tag`);
+    console.log(`${step.version} (${step.bump}) at ${step.sha.slice(0, 7)} on ${new Date(step.time).toISOString().slice(0, 10)}: ${step.subject}`);
+  }
+  if (dry) {
+    console.log(`${steps.length} tag(s) would be created, then run backfill to create their releases`);
+    return;
+  }
+  for (const step of steps) {
+    const res = await github('/git/refs', { method: 'POST', body: JSON.stringify({ ref: `refs/tags/${real(step.version)}`, sha: step.sha }) });
+    if (!res.ok) throw new Error(`tag ${step.version} failed: ${res.status} ${await res.text()}`);
+    console.log(`tagged ${step.version}`);
+  }
+  console.log('now run the backfill mode to create a release for each tag');
+}
+
 if (!token && !dry) {
   console.error('GITHUB_TOKEN is required');
   process.exit(1);
 }
 
-(announceMode ? announceRecent() : backfill ? backfillAll() : releaseNext()).catch(e => {
+(historyMode ? tagHistory() : announceMode ? announceRecent() : backfill ? backfillAll() : releaseNext()).catch(e => {
   console.error(e.message);
   process.exit(1);
 });

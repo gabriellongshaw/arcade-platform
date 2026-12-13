@@ -1,0 +1,87 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Run mode
+        type: choice
+        default: release
+        options:
+          - release
+          - dry-run
+          - history-dry-run
+          - history
+          - backfill
+          - refresh
+      bump:
+        description: For the release mode, force the size of the version bump (auto follows the commits)
+        type: choice
+        default: auto
+        options:
+          - auto
+          - major
+          - minor
+          - patch
+      group:
+        description: For the history modes, make one tag per day of work or one per commit
+        type: choice
+        default: day
+        options:
+          - day
+          - commit
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.release.outputs.released }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test
+        if: inputs.mode == '' || inputs.mode == 'release'
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+      - name: Release
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          MODE: ${{ inputs.mode }}
+          BUMP: ${{ inputs.bump }}
+          GROUP: ${{ inputs.group }}
+        run: |
+          RELEASE="node game-kit/release.mjs"
+          case "$MODE" in
+            dry-run) $RELEASE --dry ;;
+            history-dry-run) $RELEASE --tag-history --dry --group="${GROUP:-day}" ;;
+            history) $RELEASE --tag-history --group="${GROUP:-day}" && git fetch --tags --force -q origin && $RELEASE --backfill ;;
+            backfill) $RELEASE --backfill ;;
+            refresh) $RELEASE --backfill --refresh ;;
+            *)
+              $RELEASE ${BUMP:+--bump=$BUMP} | tee release.log
+              if grep -qE '^(released|updated) v' release.log; then echo "released=true" >> "$GITHUB_OUTPUT"; fi
+              ;;
+          esac
+
+  redeploy:
+    needs: release
+    if: needs.release.outputs.released == 'true'
+    uses: ./.github/workflows/deploy-games.yml
+    secrets: inherit

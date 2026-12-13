@@ -51,6 +51,27 @@ export function nextVersion(last, bump) {
   return `v${major}.${minor}.${patch + 1}`;
 }
 
+const dayOf = time => new Date(time).toISOString().slice(0, 10);
+
+export function planHistory(entries, { group = 'day' } = {}) {
+  const usable = entries.filter(e => !/\[skip release\]/i.test(`${e.subject}\n${e.body}`));
+  const steps = [];
+  let version = null;
+  let pending = [];
+  usable.forEach((entry, i) => {
+    pending.push(entry);
+    const next = usable[i + 1];
+    if (next && group === 'day' && dayOf(next.time) === dayOf(entry.time)) return;
+    let bump = bumpFor(pending.map(e => parseCommit(e.sha, e.subject, e.body)));
+    if (!bump) return;
+    if (bump === 'major' && (!version || SEMVER.exec(version)[1] === '0')) bump = 'minor';
+    version = nextVersion(version, bump);
+    steps.push({ version, bump, sha: entry.sha, time: entry.time, subject: entry.subject, count: pending.length });
+    pending = [];
+  });
+  return steps;
+}
+
 export const capital = text => text.charAt(0).toUpperCase() + text.slice(1);
 
 export function clip(text, max) {

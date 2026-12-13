@@ -16,6 +16,8 @@ export function walk(dir, base = dir, out = []) {
   return out.sort();
 }
 
+export const releaseVersion = (ref, fallback) => (/^v\d+\.\d+\.\d+$/.test(ref || '') ? ref.slice(1) : fallback);
+
 export const CONFIG_PATH = 'assets/js/game/config.js';
 export const CLOUD_PATH = 'assets/js/core/cloud.js';
 
