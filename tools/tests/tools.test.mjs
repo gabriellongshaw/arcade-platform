@@ -87,7 +87,7 @@ test('sync --deploy fills an empty game, ignores what it fetched, and a second r
   assert.match(again, /0 changed/);
 });
 
-test('sync-site gives a plain site the shared 404, font and buttons', async () => {
+test('sync-site gives a plain site the shared 404, font, buttons and motion', async () => {
   const { execFileSync } = await import('node:child_process');
   const { existsSync, mkdtempSync, readFileSync, writeFileSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
@@ -98,7 +98,7 @@ test('sync-site gives a plain site the shared 404, font and buttons', async () =
   const gameNotFound = readFileSync(new URL('../../pages/404.html', import.meta.url), 'utf8');
   const siteNotFound = readFileSync(join(dir, '404.html'), 'utf8');
   assert.equal(siteNotFound.replace(/ data-game="arcade" data-name="Arcade"/, ''), gameNotFound);
-  for (const f of ['assets/fonts/ProductSans-Regular.ttf', 'assets/css/fonts.css', 'assets/css/components/buttons.css', 'platform.registry.json', 'platform.lock.json']) assert.ok(existsSync(join(dir, f)), f);
+  for (const f of ['assets/fonts/ProductSans-Regular.ttf', 'assets/css/fonts.css', 'assets/css/components/buttons.css', 'assets/css/components/account.css', 'assets/css/components/settings.css', 'assets/css/animations.css', 'assets/js/core/motion.js', 'platform.registry.json', 'platform.lock.json']) assert.ok(existsSync(join(dir, f)), f);
   assert.match(readFileSync(join(dir, '.gitignore'), 'utf8'), /\/404\.html/);
 });
 
