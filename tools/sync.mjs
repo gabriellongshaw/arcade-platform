@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { trackedAmong, untrack, writeIgnore } from './managed.mjs';
-import { CONFIG_PATH, loadConfig, manifestFor, precache, render, sha, walk, withCsp, withGameCss, withPrecache } from '../game-kit/lib.mjs';
+import { CONFIG_PATH, loadConfig, manifestFor, precache, releaseVersion, render, sha, walk, withCsp, withGameCss, withPrecache } from '../game-kit/lib.mjs';
 
 const PLATFORM = fileURLToPath(new URL('../', import.meta.url));
 const args = process.argv.slice(2);
@@ -32,7 +32,7 @@ export async function plan(game, targetDir, view = {}) {
   const files = new Map();
   const take = (from, to) => files.set(to, read(join(PLATFORM, from)));
 
-  for (const f of walk(join(PLATFORM, 'assets'))) take(`assets/${f}`, `assets/${f}`);
+  for (const f of walk(join(PLATFORM, 'assets'))) if (!f.startsWith('js/site/')) take(`assets/${f}`, `assets/${f}`);
   for (const f of walk(join(PLATFORM, 'server'))) take(`server/${f}`, `server/${f}`);
   for (const f of walk(join(PLATFORM, 'tests'))) take(`tests/${f}`, `tests/${f}`);
   for (const f of walk(join(PLATFORM, 'game-kit'))) if (f !== 'platform.mjs') files.set(`scripts/platform/${f}`, read(join(PLATFORM, 'game-kit', f)));
@@ -145,8 +145,9 @@ async function main() {
     changed.push(`seed ${f}`);
   }
 
+  const version = releaseVersion(opt('--ref'), pkg.version);
   const lock = {
-    platform: { source: opt('--source') || (old.platform && old.platform.source) || pkg.repository || null, ref: opt('--ref') || (old.platform && old.platform.ref) || null, version: pkg.version, commit },
+    platform: { source: opt('--source') || (old.platform && old.platform.source) || pkg.repository || null, ref: opt('--ref') || (old.platform && old.platform.ref) || null, version, commit },
     files: Object.fromEntries(Object.entries(lockedHash).sort(([a], [b]) => (a < b ? -1 : 1)))
   };
   writeFileSync(lockFile, JSON.stringify(lock, null, 2));
@@ -160,7 +161,7 @@ async function main() {
   const missing = seams.filter(s => !existsSync(join(target, s)));
   for (const c of changed) console.log(c);
   for (const r of removals) console.log(`remove ${r}`);
-  console.log(`${game.id}: platform ${pkg.version}${commit ? ` (${commit})` : ''}, ${Object.keys(lockedHash).length} files, ${changed.length + removals.length} changed`);
+  console.log(`${game.id}: platform ${version}${commit ? ` (${commit})` : ''}, ${Object.keys(lockedHash).length} files, ${changed.length + removals.length} changed`);
   if (missing.length) {
     console.error(`\nThe game still has to provide:\n${missing.map(m => `  - ${m}`).join('\n')}`);
     process.exit(1);

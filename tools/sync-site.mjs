@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sha } from '../game-kit/lib.mjs';
+import { releaseVersion, sha } from '../game-kit/lib.mjs';
 import { trackedAmong, untrack, writeIgnore } from './managed.mjs';
 
 const PLATFORM = fileURLToPath(new URL('../', import.meta.url));
@@ -12,6 +12,13 @@ export const SITE_FILES = [
   ['assets/fonts/ProductSans-Regular.ttf', 'assets/fonts/ProductSans-Regular.ttf'],
   ['assets/css/fonts.css', 'assets/css/fonts.css'],
   ['assets/css/components/buttons.css', 'assets/css/components/buttons.css'],
+  ['assets/js/core/cloud.js', 'assets/js/core/cloud.js'],
+  ['assets/js/core/graphics.js', 'assets/js/core/graphics.js'],
+  ['assets/js/components/blur-setting.js', 'assets/js/components/blur-setting.js'],
+  ['assets/js/site/auth.js', 'assets/js/site/auth.js'],
+  ['assets/js/site/account.js', 'assets/js/site/account.js'],
+  ['game-kit/release.mjs', 'scripts/platform/release.mjs'],
+  ['game-kit/release-lib.mjs', 'scripts/platform/release-lib.mjs'],
   ['registry.json', 'platform.registry.json']
 ];
 
@@ -63,14 +70,15 @@ function main() {
     process.exit(changed.length ? 1 : 0);
   }
 
-  const lock = { platform: { source: opt('--source') || site.source || pkg.repository, ref: opt('--ref'), version: pkg.version, commit }, files: Object.fromEntries([...files].map(([p, d]) => [p, sha(d)])) };
+  const version = releaseVersion(opt('--ref'), pkg.version);
+  const lock = { platform: { source: opt('--source') || site.source || pkg.repository, ref: opt('--ref'), version, commit }, files: Object.fromEntries([...files].map(([p, d]) => [p, sha(d)])) };
   writeFileSync(join(target, 'platform.lock.json'), JSON.stringify(lock, null, 2));
   const managed = [...files.keys(), 'platform.lock.json'];
   writeIgnore(target, managed);
   if (args.includes('--untrack')) console.log(`untracked ${untrack(target, managed)} file(s) from git (they are fetched on deploy now); commit the removal`);
   else if (trackedAmong(target, managed).length) console.log('note: some platform files are still tracked by git. Run `npm run platform -- --untrack` once, then commit.');
   changed.forEach(c => console.log(`${existsSync(join(target, c)) ? 'sync' : 'add'} ${c}`));
-  console.log(`${site.id}: platform ${pkg.version}${commit ? ` (${commit})` : ''}, ${files.size} files`);
+  console.log(`${site.id}: platform ${version}${commit ? ` (${commit})` : ''}, ${files.size} files`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
