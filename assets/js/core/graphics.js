@@ -1,7 +1,6 @@
-import { GAME } from '../game/config.js';
-
-const KEY = `${GAME.id}:graphics`;
-const VERDICT_KEY = `${GAME.id}:graphics-verdict`;
+const ID = document.documentElement.getAttribute('data-game') || 'game';
+const KEY = `${ID}:graphics`;
+const VERDICT_KEY = `${ID}:graphics-verdict`;
 const MODES = ['auto', 'on', 'off'];
 const LEVELS = ['full', 'lite', 'off'];
 const LAYERS = {
@@ -66,7 +65,7 @@ let timer = 0;
 let backoff = 0;
 let lastTest = 0;
 
-remove(`${GAME.id}:graphics-auto`);
+remove(`${ID}:graphics-auto`);
 
 function constrained() {
   const connection = navigator.connection;
