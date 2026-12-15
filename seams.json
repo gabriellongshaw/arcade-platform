@@ -4,6 +4,7 @@
     "assets/js/game/config.js",
     "assets/js/game/controls.js",
     "assets/js/game/sfx.js",
+    "assets/js/game/quests.js",
     "assets/js/components/look.js",
     "assets/js/core/cosmetics.js",
     "assets/js/core/music.js",
