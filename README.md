@@ -10,6 +10,7 @@ partials/  shared page fragments
 tests/     shared tests (people layer, announcements, release tooling)  -> copied into games as tests/
 game-kit/  check, sw, serve, release tools  -> copied into games as scripts/platform/
 seeds/     starting files a game then owns (package.json, workflows, ...)
+boardgame/ shared pieces of the two-player board games (see Board games below)
 tools/     sync, rules, migrate-accounts, new-game  (stay here)
 registry.json   every game, its API and what it reads from Firestore directly
 seams.json      files each game has to provide
@@ -41,6 +42,18 @@ The launcher and the games use the same release script (`game-kit/release.mjs`),
 
 The platform releases itself on every push to `main` (see Releasing). Games choose when to move.
 
+## Board games (Othello, Connect Four)
+
+Games with no economy, shop or API of their own do not need the whole platform. A repo that sets `"kind": "site"` and `"bundle": "boardgame"` in `platform.json` fetches a smaller set, with the same fetch-on-deploy, `.gitignore` block and `platform.lock.json` as the games, and keeps its own look (buttons, board, animations, variables).
+
+```json
+{ "kind": "site", "bundle": "boardgame", "id": "othello", "name": "Othello", "source": "https://github.com/gabriellongshaw/arcade-platform.git", "ref": "latest" }
+```
+
+It gets: the sign-in code and account menu (`assets/js/site/`, `core/cloud.js`, `core/motion.js`, `components/account.css`), so one Google sign-in works across the arcade; the modal, multiplayer, confetti, QR scanner, back button, theme, page transition, service-worker registration, version label and bot-difficulty page that both games used to copy; the font, 404 page and `browserconfig.xml`; the release, check and serve scripts (`scripts/platform/`). The platform's `animations.css` arrives as `assets/css/platform-animations.css`; link it before the game's own `animations.css` so the game's definitions win.
+
+The game provides `release.json` (`id`, `name`, `repo`, `"versionFile": "version.json"`; the version label reads it too), `version.json`, `release-titles.json`, `manifest.json`, `service-worker.js`, `assets/js/core/icons.js` (`difficultyIcons`), its own pages and CSS, and defines `--accent-fill` and `--on-accent` for the account menu. Its online rooms keep their own Firebase project; only sign-in uses the shared one. `npm test` runs `scripts/platform/check.mjs`, which fails if a fetched file was edited, a page, script, manifest icon or service-worker entry points at a file that does not exist, or the release files are invalid.
+
 ## What a game must provide (the seams)
 
 | File | Used for |
@@ -48,6 +61,7 @@ The platform releases itself on every push to `main` (see Releasing). Games choo
 | `assets/js/game/config.js` | `GAME`: id, name, theme, copy, API URL, release repo, `firestore` flag, CSP extras, `ejected` list. Plain data: read by the browser, the server and these tools. |
 | `assets/js/game/controls.js`, `sfx.js` | The game's actions, key and touch schemes, and sound effects. |
 | `assets/js/components/look.js` | Draws a player's appearance for the shared profile page. |
+| `assets/js/game/quests.js` | The game's quest pools, rewards and `runStats(run)`; the shared `core/quests.js` picks, rolls and claims from them. |
 | `assets/js/core/profile.js`, `cosmetics.js`, `music.js` | The game's save/sync store, item catalogue and soundtrack. |
 | `assets/css/variables.css`, `components/{board,hud,shop}.css` | The game's colours and its own components. |
 | `assets/css/game.css` (optional) | Extra rules, loaded after the platform's on every page. |
