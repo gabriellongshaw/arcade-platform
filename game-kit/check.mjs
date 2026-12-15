@@ -107,9 +107,49 @@ export async function checkRepo(root) {
   return problems;
 }
 
+// A site that shares only part of the platform (a board game) has no game config.
+// Check what it does have: the fetched files are untouched, every file the pages,
+// scripts, manifest and service worker point at exists, and the release files are valid.
+export function checkSite(root) {
+  const problems = [];
+  const lockFile = join(root, 'platform.lock.json');
+  if (!existsSync(lockFile)) problems.push('platform.lock.json is missing. Run `npm run platform` to fetch the platform.');
+  else {
+    for (const [rel, hash] of Object.entries(JSON.parse(readFileSync(lockFile, 'utf8')).files || {})) {
+      if (!existsSync(join(root, rel))) problems.push(`${rel}: fetched from the platform but missing. Run \`npm run platform\`.`);
+      else if (sha(readFileSync(join(root, rel))) !== hash) problems.push(`${rel}: edited locally but owned by the platform. Change it in the platform repo instead.`);
+    }
+  }
+  const json = rel => {
+    try {
+      return JSON.parse(readFileSync(join(root, rel), 'utf8'));
+    } catch {
+      problems.push(`${rel} is missing or not valid JSON.`);
+      return null;
+    }
+  };
+  const release = json('release.json');
+  if (release && !(release.name && /^[\w.-]+\/[\w.-]+$/.test(release.repo || ''))) problems.push('release.json needs a name and a repo like "owner/name".');
+  const version = json('version.json');
+  if (version && !/^\d+\.\d+\.\d+$/.test(version.version || '')) problems.push('version.json needs a version like 1.2.3.');
+  const manifest = json('manifest.json');
+  for (const icon of (manifest && manifest.icons) || []) if (!existsSync(join(root, icon.src))) problems.push(`manifest.json: ${icon.src} not found`);
+  if (existsSync(join(root, 'service-worker.js'))) {
+    const sw = readFileSync(join(root, 'service-worker.js'), 'utf8');
+    const list = /const STATIC = \[([\s\S]*?)\];/.exec(sw);
+    for (const m of list ? list[1].matchAll(/'(\/[^']*)'/g) : []) {
+      const rel = m[1].slice(1);
+      const target = join(root, rel);
+      if (rel && !existsSync(rel.endsWith('/') ? join(target, 'index.html') : target)) problems.push(`service-worker.js: ${m[1]} is cached but does not exist`);
+    }
+  }
+  problems.push(...checkStatic(root));
+  return problems;
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = resolve(process.argv[2] || '.');
-  const problems = await checkRepo(root);
+  const problems = existsSync(join(root, CONFIG_PATH)) ? await checkRepo(root) : checkSite(root);
   console.log(problems.length ? `${problems.length} problem(s)` : 'check: ok');
   for (const p of problems) console.log(`  ${p}`);
   process.exit(problems.length ? 1 : 0);

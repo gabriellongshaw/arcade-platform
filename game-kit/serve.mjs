@@ -1,10 +1,11 @@
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
-import { loadConfig } from './lib.mjs';
+import { CONFIG_PATH, loadConfig } from './lib.mjs';
 
 const root = resolve('.');
-const game = await loadConfig(root);
+// Games have a config; a site that only shares part of the platform has platform.json.
+const game = existsSync(join(root, CONFIG_PATH)) ? await loadConfig(root) : { name: JSON.parse(readFileSync(join(root, 'platform.json'), 'utf8')).name || 'Site' };
 const port = Number(process.argv[2]) || 5173;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
 
