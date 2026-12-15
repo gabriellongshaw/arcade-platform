@@ -102,6 +102,33 @@ test('sync-site gives a plain site the shared 404, font, buttons and motion', as
   assert.match(readFileSync(join(dir, '.gitignore'), 'utf8'), /\/404\.html/);
 });
 
+test('the boardgame bundle gives a board game its shared pieces and a site check that catches drift', async () => {
+  const { execFileSync, spawnSync } = await import('node:child_process');
+  const { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'board-'));
+  writeFileSync(join(dir, 'platform.json'), JSON.stringify({ kind: 'site', bundle: 'boardgame', id: 'x', name: 'X' }));
+  writeFileSync(join(dir, 'release.json'), JSON.stringify({ id: 'x', name: 'X', repo: 'o/x', versionFile: 'version.json' }));
+  writeFileSync(join(dir, 'version.json'), JSON.stringify({ version: '0.1.0' }));
+  writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ icons: [] }));
+  const sync = new URL('../sync-site.mjs', import.meta.url).pathname;
+  execFileSync(process.execPath, [sync, dir], { stdio: 'pipe' });
+  for (const f of ['404.html', 'assets/js/components/modal.js', 'assets/js/components/version.js', 'assets/js/core/sw.js', 'assets/css/components/multiplayer.css', 'assets/js/site/account.js', 'assets/css/platform-animations.css', 'scripts/platform/release.mjs', 'scripts/platform/check.mjs', 'browserconfig.xml']) assert.ok(existsSync(join(dir, f)), f);
+  assert.ok(!existsSync(join(dir, 'assets/css/components/buttons.css')), 'the game keeps its own buttons');
+  assert.match(readFileSync(join(dir, '.gitignore'), 'utf8'), /\/assets\/js\/components\/modal\.js/);
+  const check = () => spawnSync(process.execPath, [join(dir, 'scripts/platform/check.mjs'), dir], { encoding: 'utf8' });
+  assert.match(check().stdout, /icons\.js/, 'the shared bot-difficulty page needs the game to provide core/icons.js');
+  writeFileSync(join(dir, 'assets/js/core/icons.js'), 'export const difficultyIcons = {};');
+  assert.equal(check().status, 0, check().stdout);
+  mkdirSync(join(dir, 'assets/js/pages'), { recursive: true });
+  writeFileSync(join(dir, 'assets/js/pages/home.js'), "import './gone.js';\n");
+  assert.match(check().stdout, /gone\.js/);
+  writeFileSync(join(dir, 'assets/js/pages/home.js'), '');
+  writeFileSync(join(dir, 'assets/js/components/modal.js'), '// edited here');
+  assert.match(check().stdout, /edited locally/);
+});
+
 test('the update toast cannot be left doing nothing', () => {
   const pwa = readFileSync(new URL('../../assets/js/core/pwa.js', import.meta.url), 'utf8');
   assert.match(pwa, /state === 'activated'/, 'reload when the worker already took over');

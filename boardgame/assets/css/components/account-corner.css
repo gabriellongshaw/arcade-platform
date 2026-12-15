@@ -1,0 +1,6 @@
+.account {
+  position: fixed;
+  top: 12px;
+  right: 14px;
+  z-index: 10000;
+}

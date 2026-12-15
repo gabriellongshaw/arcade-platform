@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { releaseVersion, sha } from '../game-kit/lib.mjs';
+import { releaseVersion, sha, walk } from '../game-kit/lib.mjs';
 import { trackedAmong, untrack, writeIgnore } from './managed.mjs';
 
 const PLATFORM = fileURLToPath(new URL('../', import.meta.url));
@@ -26,9 +26,40 @@ export const SITE_FILES = [
   ['registry.json', 'platform.registry.json']
 ];
 
+// A bundle is a ready-made set of shared files for a kind of site. Set "bundle" in
+// platform.json to use one instead of the launcher's list. `boardgame` is for
+// two-player board games (Othello, Connect Four): the account menu and sign-in, the
+// release tools, and the modal, multiplayer, confetti, QR and bot-difficulty pieces
+// those games used to each carry a copy of. Everything in boardgame/ is copied to the
+// same path in the game; the pairs below are files that live elsewhere in the platform.
+export const BUNDLES = {
+  boardgame: {
+    dir: 'boardgame',
+    files: [
+      ['pages/404.html', '404.html'],
+      ['assets/fonts/ProductSans-Regular.ttf', 'assets/fonts/ProductSans-Regular.ttf'],
+      ['assets/css/fonts.css', 'assets/css/fonts.css'],
+      ['assets/css/animations.css', 'assets/css/platform-animations.css'],
+      ['assets/css/components/account.css', 'assets/css/components/account.css'],
+      ['assets/js/core/motion.js', 'assets/js/core/motion.js'],
+      ['assets/js/core/cloud.js', 'assets/js/core/cloud.js'],
+      ['assets/js/site/auth.js', 'assets/js/site/auth.js'],
+      ['assets/js/site/account.js', 'assets/js/site/account.js'],
+      ['game-kit/release.mjs', 'scripts/platform/release.mjs'],
+      ['game-kit/release-lib.mjs', 'scripts/platform/release-lib.mjs'],
+      ['game-kit/check.mjs', 'scripts/platform/check.mjs'],
+      ['game-kit/lib.mjs', 'scripts/platform/lib.mjs'],
+      ['game-kit/serve.mjs', 'scripts/platform/serve.mjs']
+    ]
+  }
+};
+
 export function siteFiles(site) {
   const files = new Map();
-  for (const [from, to] of SITE_FILES) {
+  const bundle = site.bundle ? BUNDLES[site.bundle] : null;
+  if (site.bundle && !bundle) throw new Error(`Unknown bundle "${site.bundle}". Known: ${Object.keys(BUNDLES).join(', ')}.`);
+  if (bundle) for (const f of walk(join(PLATFORM, bundle.dir))) files.set(f, readFileSync(join(PLATFORM, bundle.dir, f)));
+  for (const [from, to] of bundle ? bundle.files : SITE_FILES) {
     let data = readFileSync(join(PLATFORM, from));
     if (to.endsWith('.html')) data = String(data).replace(/<html\b([^>]*)>/i, (_, attrs) => `<html${attrs} data-game="${site.id}" data-name="${site.name}">`);
     files.set(to, data);
