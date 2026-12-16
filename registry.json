@@ -27,7 +27,7 @@
       "name": "Snake",
       "repo": "gabriellongshaw/Snake",
       "url": "https://www.gabriellongshaw.co.uk/projects/Snake/",
-      "apiUrl": "https://snake-api.vercel.app/api/game",
+      "apiUrl": "https://snake-delta-drab.vercel.app/api/game",
       "firestore": {}
     },
     {
@@ -35,7 +35,7 @@
       "name": "Nova",
       "repo": "gabriellongshaw/Nova",
       "url": "https://www.gabriellongshaw.co.uk/projects/Nova/",
-      "apiUrl": "https://nova-api.vercel.app/api/game",
+      "apiUrl": "https://nova-weld-three.vercel.app/api/game",
       "firestore": {}
     }
   ]
