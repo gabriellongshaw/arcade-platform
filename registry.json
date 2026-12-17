@@ -37,6 +37,14 @@
       "url": "https://www.gabriellongshaw.co.uk/projects/Nova/",
       "apiUrl": "https://nova-weld-three.vercel.app/api/game",
       "firestore": {}
+    },
+    {
+      "id": "brix",
+      "name": "Brix",
+      "repo": "gabriellongshaw/Brix",
+      "url": "https://www.gabriellongshaw.co.uk/projects/Brix/",
+      "apiUrl": "https://brix-api.vercel.app/api/game",
+      "firestore": {}
     }
   ]
 }
