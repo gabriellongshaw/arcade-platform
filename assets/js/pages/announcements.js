@@ -223,7 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (item.body) view.appendChild(make('p', 'poll-body', item.body));
       if (safeVersion(item.version)) {
         const link = make('a', 'poll-tool ann-release');
-        link.href = `${RELEASES}v${safeVersion(item.version)}`;
+        link.href = `${RELEASES}${safeVersion(item.version)}`;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         setIconText(link, LINK, 'View release on GitHub', { iconFirst: false });
