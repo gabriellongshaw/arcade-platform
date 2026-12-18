@@ -43,7 +43,15 @@
       "name": "Brix",
       "repo": "gabriellongshaw/Brix",
       "url": "https://www.gabriellongshaw.co.uk/projects/Brix/",
-      "apiUrl": "https://brix-api.vercel.app/api/game",
+      "apiUrl": "https://brix-lac.vercel.app/api/game",
+      "firestore": {}
+    },
+    {
+      "id": "tower",
+      "name": "Tower",
+      "repo": "gabriellongshaw/Tower",
+      "url": "https://www.gabriellongshaw.co.uk/projects/Tower/",
+      "apiUrl": "https://tower-taupe-chi.vercel.app/api/game",
       "firestore": {}
     }
   ]
