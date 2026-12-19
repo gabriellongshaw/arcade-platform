@@ -51,7 +51,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: git pull --rebase -q origin "${GITHUB_REF_NAME}" || true
+      - run: git pull --rebase --autostash -q origin "${GITHUB_REF_NAME}" || true
       - name: Fetch the platform
         run: node scripts/platform.mjs --deploy
       - name: Release
@@ -81,5 +81,5 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add version.json
             git commit -m "chore(release): update version [skip release]"
-            git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" || echo "version push skipped"
+            git pull --rebase --autostash -q origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" || echo "version push skipped"
           fi
