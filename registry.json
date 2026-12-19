@@ -53,6 +53,14 @@
       "url": "https://www.gabriellongshaw.co.uk/projects/Tower/",
       "apiUrl": "https://tower-taupe-chi.vercel.app/api/game",
       "firestore": {}
+    },
+    {
+      "id": "drift",
+      "name": "Drift",
+      "repo": "gabriellongshaw/Drift",
+      "url": "https://www.gabriellongshaw.co.uk/projects/Drift/",
+      "apiUrl": "https://drift-beta-neon.vercel.app/api/game",
+      "firestore": {}
     }
   ]
 }
