@@ -1,6 +1,6 @@
 import { profile } from '../core/profile.js';
 import { findItem } from '../core/cosmetics.js';
-import { mountAccount, showToast, signInFlow } from '../components/account.js';
+import { mountAccount, showToast, signInFlow, openAccount } from '../components/account.js';
 import { makeAvatar } from '../components/avatar.js';
 import { detectTouch } from '../core/theme.js';
 import { initPageFadeIn, navigateTo } from '../core/transition.js';
@@ -99,7 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const hint = document.createElement('p');
     hint.className = 'friend-hint';
     hint.textContent = 'Choose a username to start adding friends and sending gifts.';
-    me.append(title, hint, button('Set up profile', 'secondary-button small', () => navigateTo('../profile/')));
+    me.append(title, hint, button('Set up profile', 'secondary-button small', openAccount));
   }
 
   function personRow(person, index, actions, section) {
@@ -362,4 +362,5 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   render();
+});();
 });

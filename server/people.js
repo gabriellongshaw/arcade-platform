@@ -1,6 +1,6 @@
 import { FieldValue } from 'firebase-admin/firestore';
 
-export const IDENTITY = ['username', 'usernameAt', 'displayName', 'displayLower', 'photoMode', 'photoOn', 'photoData', 'photo', 'name', 'searchable', 'privacy'];
+export const IDENTITY = ['username', 'usernameAt', 'displayName', 'displayLower', 'photoMode', 'photoOn', 'photoData', 'photo', 'name', 'searchable', 'privacy', 'publicBoard'];
 
 const isIdentity = key => IDENTITY.includes(key);
 

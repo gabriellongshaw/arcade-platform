@@ -6,9 +6,23 @@ const listeners = new Set();
 let loading = null;
 let state = { status: 'loading', user: null };
 
+let dress = user => user;
+
+const shown = () => (state.user ? { ...state, user: dress(state.user), google: state.user.photo } : state);
+
 function publish(next) {
   state = next;
-  listeners.forEach(fn => fn(state));
+  listeners.forEach(fn => fn(shown()));
+}
+
+export function setDress(fn) {
+  dress = fn;
+  publish(state);
+}
+
+export async function idToken() {
+  const { auth } = await load();
+  return auth.currentUser ? auth.currentUser.getIdToken() : null;
 }
 
 function load() {
@@ -31,7 +45,7 @@ export const current = () => state;
 
 export function watch(fn) {
   listeners.add(fn);
-  fn(state);
+  fn(shown());
   return () => listeners.delete(fn);
 }
 

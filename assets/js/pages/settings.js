@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   $('back-btn').addEventListener('click', () => navigateTo('../'));
 
-  document.querySelectorAll('.settings-card a.sound-link').forEach(link => {
+  document.querySelectorAll('.settings-card a.sound-link:not([target])').forEach(link => {
     link.addEventListener('click', e => {
       e.preventDefault();
       navigateTo(link.getAttribute('href'));

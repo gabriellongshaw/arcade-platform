@@ -1,5 +1,5 @@
 import { profile } from '../core/profile.js';
-import { mountAccount, showToast, signInFlow } from '../components/account.js';
+import { mountAccount, showToast, signInFlow, openAccount } from '../components/account.js';
 import { detectTouch } from '../core/theme.js';
 import { initPageFadeIn, navigateTo } from '../core/transition.js';
 import { exitRow, reducedMotion, setCoins, setShown } from '../core/motion.js';
@@ -518,7 +518,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!profile.social) {
       compose.append(make('p', 'friend-hint', 'Sign in with Google to reply.'), button('Sign in', 'tertiary-button', () => signInFlow()));
     } else if (!named) {
-      compose.append(make('p', 'friend-hint', 'Choose a username in your profile to reply.'), button('Open profile', 'tertiary-button', () => navigateTo('../profile/')));
+      compose.append(make('p', 'friend-hint', 'Choose a username in your profile to reply.'), button('Open profile', 'tertiary-button', openAccount));
     } else {
       const input = make('textarea', 'friend-input poll-text poll-reply-input');
       input.maxLength = LIMITS.reply;
@@ -812,7 +812,7 @@ document.addEventListener('DOMContentLoaded', () => {
       panel.append(
         make('p', 'friend-title', 'Choose a username first'),
         make('p', 'friend-hint', 'Posts show your username, so pick one in your profile before posting.'),
-        button('Open profile', 'button', () => navigateTo('../profile/'))
+        button('Open profile', 'button', openAccount)
       );
     } else {
       const kindTabs = make('div', 'tabs poll-kind-tabs');
@@ -972,5 +972,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   render();
+  renderList();
+});nder();
   renderList();
 });

@@ -186,6 +186,12 @@ export function createSocial({ db, game, people, load, sanitize, view, Fail, pub
       return { results };
     },
 
+    async republish(user) {
+      const profile = await db.runTransaction(tx => load(tx, user.uid));
+      await publish(user, profile);
+      return { ok: true };
+    },
+
     async social(user) {
       const [mine, unseen] = await Promise.all([entries(user.uid).get(), gifts(user.uid).where('seen', '==', false).limit(GIFT_PAGE).get()]);
       const uids = mine.docs.map(doc => doc.id);
