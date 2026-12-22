@@ -14,6 +14,14 @@ const deploy = args.includes('--deploy');
 const force = args.includes('--force') || deploy;
 const untrackAfter = args.includes('--untrack');
 const OWN = new Set(['scripts/platform.mjs']);
+const BOARDGAME_EXTRAS = [
+  ['boardgame/assets/js/components/backButton.js', 'assets/js/components/backButton.js'],
+  ['boardgame/assets/js/components/confetti.js', 'assets/js/components/confetti.js'],
+  ['boardgame/assets/js/components/modal.js', 'assets/js/components/dialog.js'],
+  ['boardgame/assets/js/components/qrScanner.js', 'assets/js/components/qrScanner.js'],
+  ['boardgame/assets/css/components/modal.css', 'assets/css/components/dialog.css'],
+  ['boardgame/assets/css/components/multiplayer.css', 'assets/css/components/multiplayer.css']
+];
 
 const pkg = JSON.parse(readFileSync(join(PLATFORM, 'package.json'), 'utf8'));
 const seams = JSON.parse(readFileSync(join(PLATFORM, 'seams.json'), 'utf8')).required;
@@ -36,6 +44,8 @@ export async function plan(game, targetDir, view = {}) {
   for (const f of walk(join(PLATFORM, 'server'))) take(`server/${f}`, `server/${f}`);
   for (const f of walk(join(PLATFORM, 'tests'))) take(`tests/${f}`, `tests/${f}`);
   for (const f of walk(join(PLATFORM, 'game-kit'))) if (f !== 'platform.mjs') files.set(`scripts/platform/${f}`, read(join(PLATFORM, 'game-kit', f)));
+
+  if (game.boardgame) for (const [from, to] of BOARDGAME_EXTRAS) take(from, to);
 
   const partial = name => {
     for (const dir of [join(targetDir, 'partials'), join(PLATFORM, 'partials')]) {

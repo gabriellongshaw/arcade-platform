@@ -9,8 +9,14 @@
       "url": "https://www.gabriellongshaw.co.uk/projects/Dash/",
       "apiUrl": "https://dash-gamma-cyan.vercel.app/api/game",
       "firestore": {
-        "publicRead": ["Board", "BoardThird"],
-        "publicReadWeeks": ["Weeks", "WeeksThird"],
+        "publicRead": [
+          "Board",
+          "BoardThird"
+        ],
+        "publicReadWeeks": [
+          "Weeks",
+          "WeeksThird"
+        ],
         "equipOwnProfile": true
       }
     },
@@ -60,6 +66,22 @@
       "repo": "gabriellongshaw/Drift",
       "url": "https://www.gabriellongshaw.co.uk/projects/Drift/",
       "apiUrl": "https://drift-beta-neon.vercel.app/api/game",
+      "firestore": {}
+    },
+    {
+      "id": "connectfour",
+      "name": "Connect Four",
+      "repo": "gabriellongshaw/connectfour",
+      "url": "https://www.gabriellongshaw.co.uk/projects/connectfour/",
+      "apiUrl": "https://connectfour-gray.vercel.app/api/game",
+      "firestore": {}
+    },
+    {
+      "id": "othello",
+      "name": "Othello",
+      "repo": "gabriellongshaw/Othello",
+      "url": "https://www.gabriellongshaw.co.uk/projects/Othello/",
+      "apiUrl": "https://othello-sandy.vercel.app/api/game",
       "firestore": {}
     }
   ]

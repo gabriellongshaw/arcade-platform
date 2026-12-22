@@ -26,7 +26,7 @@ const REQUEST_LABELS = { everyone: 'Everyone', nobody: 'Nobody' };
 const PRIVACY_ROWS = [
   { key: 'profile', title: 'Profile', desc: 'Who can open your profile, including guests', labels: PROFILE_LABELS },
   { key: 'photo', title: 'Profile photo', desc: 'Public also shows it on the leaderboards', labels: PHOTO_LABELS },
-  { key: 'stats', title: 'Stats', desc: 'Best score, runs, items and friend count', labels: LEVEL_LABELS },
+  { key: 'stats', title: 'Stats', desc: 'Scores, items and friend count', labels: LEVEL_LABELS },
   { key: 'look', title: 'Appearance', desc: GAME.copy.lookDesc, labels: LEVEL_LABELS },
   { key: 'requests', title: 'Friend requests', desc: 'Who can send you a request', labels: REQUEST_LABELS }
 ];
@@ -325,8 +325,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const grid = document.createElement('div');
     grid.className = 'player-stats';
     const tiles = [
-      ['Best score', number(stats.best)],
-      ['Runs', number(stats.runs)],
+      [GAME.copy.bestLabel || 'Best score', number(stats.best)],
+      [GAME.copy.runsLabel || 'Runs', number(stats.runs)],
       ['Items', `${stats.items} / ${ITEMS.length}`],
       ['Friends', number(stats.friends)]
     ];
