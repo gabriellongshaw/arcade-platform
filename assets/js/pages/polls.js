@@ -973,6 +973,4 @@ document.addEventListener('DOMContentLoaded', () => {
 
   render();
   renderList();
-});nder();
-  renderList();
 });
