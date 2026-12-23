@@ -259,6 +259,17 @@ body.leaving .page {
   text-decoration: underline;
 }
 
-a.version-tag:active {
+.credits-container.on-light,
+.credits-container.on-light .credits-link {
+  color: #101814;
+}
+
+.version-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.version-tag:active,
+a.version-link:active {
   opacity: 0.7;
 }
