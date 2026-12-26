@@ -54,20 +54,12 @@ function platformLink(version, className) {
 
 export async function mountVersion(parent, { href = '', inline = false } = {}) {
   if (!parent) return;
-  if (inline) matchGround(parent);
-  const [version, platform] = await loadVersions();
-  if (!version || parent.querySelector('.version-tag')) return;
   if (inline) {
-    const parts = parent.querySelectorAll('p');
-    const last = parts[parts.length - 1] || parent;
-    last.append(' \u00b7 ', gameLink(`v${version}`, 'credits-link version-tag', href));
-    if (platform) {
-      const line = document.createElement('p');
-      line.appendChild(platformLink(platform, 'credits-link'));
-      parent.appendChild(line);
-    }
+    matchGround(parent);
     return;
   }
+  const [version, platform] = await loadVersions();
+  if (!version || parent.querySelector('.version-tag')) return;
   const tag = document.createElement('div');
   tag.className = 'version-tag';
   tag.appendChild(gameLink(`${GAME.name} v${version}`, 'version-link', href));

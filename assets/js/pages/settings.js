@@ -1,3 +1,4 @@
+import { GAME } from '../game/config.js';
 import { profile } from '../core/profile.js';
 import { mountAccount } from '../components/account.js';
 import { detectTouch } from '../core/theme.js';
@@ -20,6 +21,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initAudio(1);
   mountAccount($('account'));
   mountVersion(document.querySelector('.shop-inner'), { href: '../announcements/' });
+
+  $('about-source').href = `https://github.com/gabriellongshaw/${GAME.name.replace(/ /g, '-')}`;
 
   mountAudioToggles($('sound-group'));
   mountBlurSetting($('graphics-group'), 'Blur effects');
