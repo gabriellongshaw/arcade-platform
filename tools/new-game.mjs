@@ -32,7 +32,7 @@ const lock = JSON.parse(readFileSync(join(from, 'platform.lock.json'), 'utf8'));
 const refId = readFileSync(join(from, 'assets/js/game/config.js'), 'utf8').match(/id: '([a-z0-9]+)'/)[1];
 const refName = readFileSync(join(from, 'assets/js/game/config.js'), 'utf8').match(/\n  name: '([^']+)'/)[1];
 const managed = new Set(Object.keys(lock.files));
-const skip = new Set(['node_modules', '.git', 'platform.lock.json', 'package-lock.json', 'manifest.json', 'sw.js', 'version.json', 'player-notes.json', 'release-titles.json', 'README.md', 'DEVELOPMENT.md', '.github', 'package.json']);
+const skip = new Set(['node_modules', '.git', 'platform.lock.json', 'package-lock.json', 'manifest.json', 'sw.js', 'version.json', 'player-notes.json', 'release-titles.json', 'README.md', 'DEVELOPMENT.md', '.github', 'package.json', 'guide']);
 
 const copy = (dir, base = '') => {
   for (const e of readdirSync(join(from, dir), { withFileTypes: true })) {
@@ -56,6 +56,7 @@ writeFileSync(join(out, 'DEVELOPMENT.md'), `# Developing ${name}\n\nStarted from
 
 const cfgFile = join(out, 'assets/js/game/config.js');
 let cfg = readFileSync(cfgFile, 'utf8');
+cfg = cfg.replace(/guide: true/, 'guide: false');
 cfg = cfg.replace(/gabriellongshaw\/[A-Za-z0-9-]+'/, `gabriellongshaw/${name.replace(/\s+/g, '-')}'`).replace(/apiUrl: '[^']*'/, `apiUrl: 'https://${id}-api.vercel.app/api/game'`).replace(/siteUrl: '[^']*'/, `siteUrl: 'https://www.gabriellongshaw.co.uk/projects/${name.replace(/\s+/g, '-')}/'`);
 writeFileSync(cfgFile, cfg);
 

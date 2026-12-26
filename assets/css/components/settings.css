@@ -115,3 +115,8 @@
 .settings-controls .controls-note {
   margin: 0 12px;
 }
+
+.credit-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

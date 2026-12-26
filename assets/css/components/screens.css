@@ -267,6 +267,12 @@ body.leaving .page {
   text-decoration: none;
 }
 
+a.version-link,
+a.version-tag {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 a.version-tag:active,
 a.version-link:active {
   opacity: 0.7;
