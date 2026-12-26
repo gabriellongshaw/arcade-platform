@@ -293,6 +293,7 @@ export function openControls() {
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-labelledby', 'controls-title');
+  dialog.tabIndex = -1;
   const title = el('h2', 'controls-title', 'Controls');
   title.id = 'controls-title';
   const editor = createControlsEditor();
@@ -309,7 +310,10 @@ export function openControls() {
   overlay.appendChild(dialog);
   document.body.appendChild(overlay);
 
+  let frame = 0;
+
   function close() {
+    if (overlay.classList.contains('closing')) return;
     editor.destroy();
     window.removeEventListener('keydown', onDialogKey, true);
     if (returnTo && returnTo.focus) returnTo.focus();
@@ -318,8 +322,10 @@ export function openControls() {
       open = false;
     };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
+    cancelAnimationFrame(frame);
     overlay.classList.add('closing');
-    setTimeout(finish, 180);
+    overlay.classList.remove('shown');
+    setTimeout(finish, 240);
   }
 
   function onDialogKey(e) {
@@ -332,7 +338,7 @@ export function openControls() {
       const items = [...dialog.querySelectorAll('button')];
       const first = items[0];
       const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
         e.preventDefault();
         last.focus();
       } else if (!e.shiftKey && document.activeElement === last) {
@@ -347,5 +353,8 @@ export function openControls() {
   overlay.addEventListener('pointerdown', e => {
     if (e.target === overlay) close();
   });
-  done.focus();
+  dialog.focus();
+  frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(() => overlay.classList.add('shown'));
+  });
 }
