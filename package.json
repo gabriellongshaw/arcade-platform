@@ -10,6 +10,7 @@
   "dependencies": {
     "firebase-admin": "^13.10.0"
   },
+  "overrides": { "uuid": "^11.1.1" },
   "scripts": {
     "test": "node --test \"tools/tests/*.test.mjs\"",
     "rules": "node tools/rules.mjs",

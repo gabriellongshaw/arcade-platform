@@ -251,7 +251,7 @@ export function createSocial({ db, game, people, load, sanitize, view, Fail, pub
 
     async respond(user, body) {
       const other = typeof body.uid === 'string' ? body.uid : '';
-      if (!other || other === user.uid) throw new Fail(400, 'uid');
+      if (!validUid(other) || other === user.uid) throw new Fail(400, 'uid');
       const accept = !!body.accept;
       await db.runTransaction(async tx => {
         const [existing, mineSnap, theirsSnap] = await Promise.all([tx.get(entryRef(user.uid, other)), tx.get(entries(user.uid)), tx.get(entries(other))]);
@@ -272,7 +272,7 @@ export function createSocial({ db, game, people, load, sanitize, view, Fail, pub
 
     async removeFriend(user, body) {
       const other = typeof body.uid === 'string' ? body.uid : '';
-      if (!other || other === user.uid) throw new Fail(400, 'uid');
+      if (!validUid(other) || other === user.uid) throw new Fail(400, 'uid');
       await db.runTransaction(async tx => {
         const [mine, theirs] = await Promise.all([tx.get(entryRef(user.uid, other)), tx.get(entryRef(other, user.uid))]);
         if (mine.exists && mine.data().state === 'blocked') return;
@@ -385,7 +385,7 @@ export function createSocial({ db, game, people, load, sanitize, view, Fail, pub
 
     async gift(user, body) {
       const other = typeof body.uid === 'string' ? body.uid : '';
-      if (!other || other === user.uid) throw new Fail(400, 'uid');
+      if (!validUid(other) || other === user.uid) throw new Fail(400, 'uid');
       const coins = body.coins === undefined || body.coins === null ? 0 : body.coins;
       if (!Number.isInteger(coins) || coins < 0 || coins > MAX_GIFT_COINS) throw new Fail(400, 'amount');
       const item = body.item === undefined || body.item === null ? null : findItem(body.item);

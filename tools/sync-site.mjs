@@ -30,12 +30,6 @@ export const SITE_FILES = [
   ['registry.json', 'platform.registry.json']
 ];
 
-// A bundle is a ready-made set of shared files for a kind of site. Set "bundle" in
-// platform.json to use one instead of the launcher's list. `boardgame` is for
-// two-player board games (Othello, Connect Four): the account menu and sign-in, the
-// release tools, and the modal, multiplayer, confetti, QR and bot-difficulty pieces
-// those games used to each carry a copy of. Everything in boardgame/ is copied to the
-// same path in the game; the pairs below are files that live elsewhere in the platform.
 export const BUNDLES = {
   boardgame: {
     dir: 'boardgame',

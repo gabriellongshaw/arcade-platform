@@ -107,9 +107,6 @@ export async function checkRepo(root) {
   return problems;
 }
 
-// A site that shares only part of the platform (a board game) has no game config.
-// Check what it does have: the fetched files are untouched, every file the pages,
-// scripts, manifest and service worker point at exists, and the release files are valid.
 export function checkSite(root) {
   const problems = [];
   const lockFile = join(root, 'platform.lock.json');
