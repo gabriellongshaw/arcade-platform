@@ -1,0 +1,184 @@
+.nav-menu {
+  width: min(560px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--menu-bg, var(--modal-bg));
+  border: 1px solid var(--border);
+  border-radius: var(--shape-large);
+  box-shadow: var(--shadow-soft);
+  opacity: 0;
+  transform: translateY(14px) scale(0.975);
+  transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.4, 0, 1, 1);
+}
+
+.nav-menu:focus,
+.nav-menu:focus-visible {
+  outline: none;
+}
+
+.nav-menu[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-menu.shown {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.28s ease, transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-menu.closing {
+  pointer-events: none;
+}
+
+.nav-menu::backdrop {
+  background: var(--menu-overlay, var(--overlay-bg));
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+.nav-menu.shown::backdrop {
+  opacity: 1;
+  transition-duration: 0.32s;
+}
+
+.no-blur .nav-menu::backdrop,
+.lite-blur .nav-menu::backdrop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.nav-menu .menu-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 12px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-menu h2 {
+  font-size: 1.3rem;
+}
+
+.nav-menu .menu-head .icon-button {
+  flex: none;
+}
+
+.nav-menu .menu-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 12px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nav-menu .menu-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.16s ease, transform 0.2s ease;
+}
+
+.nav-menu.shown .menu-section {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.3s ease, transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i) * 40ms + 40ms);
+}
+
+.nav-menu h3 {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--meta-text);
+}
+
+.nav-menu .menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--secondary-bg);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.nav-menu .menu-row[aria-current="page"] {
+  background: color-mix(in srgb, var(--accent-fill) 14%, var(--secondary-bg));
+}
+
+.nav-menu .menu-row:active {
+  transform: scale(0.98);
+}
+
+.menu-icon {
+  display: flex;
+  flex: none;
+  color: var(--meta-text);
+}
+
+.menu-name {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: 700;
+}
+
+.menu-name small {
+  font-weight: 500;
+  color: var(--meta-text);
+}
+
+.menu-credit {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.menu-arrow {
+  flex: none;
+  font-size: 1.2rem;
+  color: var(--meta-text);
+}
+
+.menu-row[aria-current="page"] .menu-arrow {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.nav-menu .badge-dot {
+  position: static;
+  flex: none;
+}
+
+.menu-button {
+  border: none;
+  cursor: pointer;
+}
+
+.nav-button:nth-child(6) {
+  animation-delay: 0.3s;
+}
+
+.home-nav:has(.menu-button) #friends-btn,
+.home-nav:has(.menu-button) #polls-btn,
+.home-nav:has(.menu-button) #announcements-btn {
+  display: none;
+}

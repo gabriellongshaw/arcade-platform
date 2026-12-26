@@ -131,7 +131,7 @@ export function mountAccount(el, root = '../') {
     arcade.href = CLOUD.arcade.url;
     arcade.target = '_top';
     arcade.textContent = 'More games';
-    menu.appendChild(arcade);
+    if (!document.querySelector('.home-nav')) menu.appendChild(arcade);
     const out = document.createElement('button');
     out.className = 'account-menu-item';
     out.textContent = 'Sign out';

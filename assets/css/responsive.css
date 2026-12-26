@@ -56,7 +56,20 @@
   }
 }
 
-@container homenav (min-width: 580px) {
+@container homenav (min-width: 290px) {
+  .home-nav:has(.menu-button) #friends-btn {
+    display: inline-flex;
+  }
+}
+
+@container homenav (min-width: 400px) {
+  .home-nav:has(.menu-button) #polls-btn,
+  .home-nav:has(.menu-button) #announcements-btn {
+    display: inline-flex;
+  }
+}
+
+@container homenav (min-width: 680px) {
   .nav-button {
     padding: 0 16px 0 12px;
   }
@@ -157,6 +170,10 @@
 }
 
 @media (hover: hover) {
+  .controls-slot:hover,
+  .nav-menu .menu-row:hover {
+    border-color: var(--accent-fill);
+  }
   .button:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 18px color-mix(in srgb, var(--button-bg) 35%, transparent);
