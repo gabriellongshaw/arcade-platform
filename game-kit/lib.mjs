@@ -61,6 +61,7 @@ export function contentSecurityPolicy(game, { play = false } = {}) {
 const CSP_META = /(<meta\s+http-equiv="Content-Security-Policy"\s+content=")([^"]*)(")/i;
 
 export function withCsp(html, game, page) {
+  if (page === '404.html') return html;
   const play = (game.csp && game.csp.playPages || []).includes(page);
   return html.replace(CSP_META, (_, a, __, c) => `${a}${contentSecurityPolicy(game, { play })}${c}`);
 }
