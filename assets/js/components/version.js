@@ -54,10 +54,7 @@ function platformLink(version, className) {
 
 export async function mountVersion(parent, { href = '', inline = false } = {}) {
   if (!parent) return;
-  if (inline) {
-    matchGround(parent);
-    return;
-  }
+  if (inline) matchGround(parent);
   const [version, platform] = await loadVersions();
   if (!version || parent.querySelector('.version-tag')) return;
   const tag = document.createElement('div');

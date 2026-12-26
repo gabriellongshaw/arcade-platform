@@ -31,7 +31,7 @@ body.leaving .page {
   align-items: center;
   justify-content: center;
   gap: 14px;
-  padding: 24px 20px 26dvh;
+  padding: 24px 20px 16dvh;
   text-align: center;
 }
 
@@ -250,13 +250,11 @@ body.leaving .page {
   text-decoration: none;
 }
 
-.credits-link.version-tag {
-  display: inline;
+.credits-container .version-tag {
   margin: 0;
-  color: var(--ground-text);
+  color: inherit;
   font-size: inherit;
   font-weight: inherit;
-  text-decoration: underline;
 }
 
 .credits-container.on-light,
