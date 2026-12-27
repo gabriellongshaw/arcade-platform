@@ -57,6 +57,7 @@ export function mountGameMenu(parent) {
         { icon: 'news', label: 'News', hint: `What\u2019s new in ${GAME.name}`, href: page('announcements/') }
       ]],
       ['About', [
+        { icon: 'privacy', label: 'Privacy', hint: 'What is saved and why', href: page('privacy/') },
         { icon: 'code', label: 'Source code', hint: `${GAME.name} on GitHub`, href: `https://github.com/${GAME.release.repo}`, external: true },
         { icon: 'website', label: 'Gabriel Longshaw', hint: 'Made these games. Visit the website', href: 'https://www.gabriellongshaw.co.uk', external: true, name: true }
       ]]
