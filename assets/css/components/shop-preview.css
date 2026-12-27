@@ -1,0 +1,83 @@
+.shop-scroll {
+  padding-bottom: calc(118px + env(safe-area-inset-bottom));
+}
+
+.shop-preview {
+  position: relative;
+  align-self: center;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 340px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--shape-large);
+}
+
+.preview-canvas {
+  display: block;
+  width: 100%;
+  height: 210px;
+}
+
+.preview-name {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--sky-text);
+  transition: color 0.6s ease;
+}
+
+.preview-world {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--sky-meta);
+  transition: color 0.6s ease;
+}
+
+.shop-action {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  padding: 48px 16px max(16px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--bg));
+  background: linear-gradient(to bottom, transparent 0.0%,
+    color-mix(in srgb, var(--bg) 1.5%, transparent) 7.1%,
+    color-mix(in srgb, var(--bg) 5.5%, transparent) 14.3%,
+    color-mix(in srgb, var(--bg) 11.8%, transparent) 21.4%,
+    color-mix(in srgb, var(--bg) 19.8%, transparent) 28.6%,
+    color-mix(in srgb, var(--bg) 29.2%, transparent) 35.7%,
+    color-mix(in srgb, var(--bg) 39.4%, transparent) 42.9%,
+    color-mix(in srgb, var(--bg) 50.0%, transparent) 50.0%,
+    color-mix(in srgb, var(--bg) 60.6%, transparent) 57.1%,
+    color-mix(in srgb, var(--bg) 70.8%, transparent) 64.3%,
+    color-mix(in srgb, var(--bg) 80.2%, transparent) 71.4%,
+    color-mix(in srgb, var(--bg) 88.2%, transparent) 78.6%,
+    color-mix(in srgb, var(--bg) 94.5%, transparent) 85.7%,
+    color-mix(in srgb, var(--bg) 98.5%, transparent) 92.9%,
+    var(--bg) 100.0%);
+  pointer-events: none;
+}
+
+.shop-action .button {
+  width: 100%;
+  max-width: 360px;
+  pointer-events: auto;
+  animation: fadeInUp 0.5s cubic-bezier(0.33, 1, 0.68, 1) 0.35s backwards;
+}
+.tabs-5 {
+  grid-template-columns: repeat(5, 1fr);
+  max-width: 520px;
+}
+
+.shop-action[hidden] {
+  display: none;
+}
