@@ -109,25 +109,6 @@ const tidy = text =>
     .trim();
 
 const ADD_VERB = /^(?:add|adds|added|adding|introduce|introduces|implement|implements|create|creates|build|builds|support|supports|include|includes)\s+/i;
-const FIX_VERB = /^(?:fix|fixes|fixed|fixing|resolve|resolves|resolved|correct|corrects|corrected|stop|stops|prevent|prevents|handle|handles)\s+/i;
-
-const lowerFirst = text => (/^[A-Z][a-z]/.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text);
-
-const BREAKS = [' and ', ', ', ' with ', ' so ', ' when ', ' but ', ' while ', ' instead of ', ' to '];
-
-function short(text) {
-  let out = tidy(text).replace(ADD_VERB, '').replace(FIX_VERB, '');
-  if (out.length > PHRASE_MAX) {
-    const cuts = BREAKS.map(mark => out.indexOf(mark, 12)).filter(at => at > 0 && at <= PHRASE_MAX);
-    if (cuts.length) out = out.slice(0, Math.max(...cuts));
-  }
-  if (out.length > PHRASE_MAX) {
-    const cut = out.slice(0, PHRASE_MAX + 1);
-    const space = cut.lastIndexOf(' ');
-    out = out.slice(0, space > 12 ? space : PHRASE_MAX);
-  }
-  return out.replace(/[\s,;:.-]+$/, '');
-}
 
 function unique(items) {
   const seen = new Set();
@@ -139,34 +120,22 @@ function unique(items) {
   });
 }
 
-function sentence(parts) {
-  if (parts.length <= 1) return parts.join('');
-  return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
-}
-
-function entries(list) {
-  const lead = unique([...list.filter(c => c.breaking && c.type !== 'feat'), ...list.filter(c => c.type === 'feat')].map(c => short(c.text)));
-  const fixes = unique(list.filter(c => c.type === 'fix' || c.type === 'perf').map(c => short(c.text)));
-  if (lead.length) {
-    const out = lead.map((text, i) => ({ text: i ? lowerFirst(text) : capital(text), count: 1 }));
-    if (fixes.length) out.push({ text: fixes.length === 1 ? `fixed ${lowerFirst(fixes[0])}` : `${fixes.length} fixes`, count: fixes.length });
-    return out;
-  }
-  return fixes.map((text, i) => ({ text: i ? lowerFirst(text) : `Fixed ${lowerFirst(text)}`, count: 1 }));
+function lead(list) {
+  const feats = list.filter(c => c.type === 'feat' || c.breaking);
+  const fixes = list.filter(c => !feats.includes(c) && (c.type === 'fix' || c.type === 'perf'));
+  const texts = unique([...feats, ...fixes].map(c => tidy(c.text).replace(ADD_VERB, '')));
+  if (!texts.length) return '';
+  const more = texts.length - 1;
+  return `${capital(clip(texts[0], PHRASE_MAX + 20))}${more ? ` (+${more} more)` : ''}`;
 }
 
 export function headline(version, list, fallback, product = 'Release') {
   const prefix = `${product} ${version.slice(1)}`;
   if (fallback) return clip(`${prefix}: ${capital(fallback)}`, TITLE_MAX);
-  const all = entries(list).map(e => e.text);
-  if (!all.length) {
-    const other = list.find(c => c.type !== 'other') || list[0];
-    return other ? clip(`${prefix}: ${capital(tidy(other.text))}`, TITLE_MAX) : prefix;
-  }
-  const room = TITLE_MAX - prefix.length - 2;
-  let k = Math.min(3, all.length);
-  while (k > 1 && sentence(all.slice(0, k)).length > room) k -= 1;
-  return clip(`${prefix}: ${sentence(all.slice(0, k))}`, TITLE_MAX);
+  const main = lead(list);
+  if (main) return clip(`${prefix}: ${main}`, TITLE_MAX);
+  const other = list.find(c => c.type !== 'other') || list[0];
+  return other ? clip(`${prefix}: ${capital(tidy(other.text))}`, TITLE_MAX) : prefix;
 }
 
 const INTERNAL_SCOPES = ['release', 'pwa', 'test', 'tests', 'ci', 'build', 'deps', 'workflow', 'docs'];
@@ -199,9 +168,5 @@ export function playerTitle(version, list, written = null, curated = '', product
   const prefix = `${product} ${version.slice(1)}`;
   const chosen = (written && written.title) || curated;
   if (chosen) return clip(`${prefix}: ${capital(chosen)}`, TITLE_MAX);
-  const feats = list.some(c => c.type === 'feat' && visible(c));
-  const fixes = list.some(c => (c.type === 'fix' || c.type === 'perf') && visible(c));
-  if (feats && fixes) return `${prefix}: New features and fixes`;
-  if (feats) return `${prefix}: New features`;
-  return `${prefix}: Fixes and improvements`;
+  return clip(`${prefix}: ${lead(list.filter(visible)) || 'Small improvements'}`, TITLE_MAX);
 }
