@@ -235,7 +235,10 @@ body.leaving .page {
   transition: color 0.2s ease;
 }
 
-.credits-link:hover {
+.credits-link:hover,
+a.version-link:hover,
+.credits-container.on-light .credits-link:hover,
+.credits-container.on-light a.version-link:hover {
   color: var(--accent-strong);
 }
 
@@ -272,9 +275,4 @@ a.version-tag {
   text-decoration: underline;
   text-underline-offset: 2px;
   transition: color 0.2s ease;
-}
-
-a.version-tag:active,
-a.version-link:active {
-  opacity: 0.7;
 }

@@ -171,10 +171,6 @@
 }
 
 @media (hover: hover) {
-  a.version-tag:hover,
-  a.version-link:hover {
-    color: var(--accent-strong);
-  }
   .controls-slot:hover,
   .nav-menu .menu-row:hover {
     border-color: var(--accent-fill);
