@@ -243,8 +243,8 @@ body.leaving .page {
   display: block;
   margin: 4px auto 0;
   color: var(--meta-text);
-  font-size: 0.74rem;
-  font-weight: 600;
+  font-size: 0.78rem;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   text-align: center;
   text-decoration: none;
@@ -271,6 +271,7 @@ a.version-link,
 a.version-tag {
   text-decoration: underline;
   text-underline-offset: 2px;
+  transition: color 0.2s ease;
 }
 
 a.version-tag:active,

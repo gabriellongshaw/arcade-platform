@@ -124,7 +124,8 @@
   .hint-title {
     font-size: 1.9rem;
   }
-  .credits-container {
+  .credits-container,
+  .version-tag {
     font-size: 0.85rem;
   }
   .shop-bar {
@@ -170,6 +171,10 @@
 }
 
 @media (hover: hover) {
+  a.version-tag:hover,
+  a.version-link:hover {
+    color: var(--accent-strong);
+  }
   .controls-slot:hover,
   .nav-menu .menu-row:hover {
     border-color: var(--accent-fill);
