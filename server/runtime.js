@@ -119,3 +119,14 @@ export function createHandler({ origins, createApi }) {
     }
   };
 }
+
+export const RUN_OVERLAP_MS = 15000;
+
+export const overlaps = (started, lastEnd) => started < whole(lastEnd) - RUN_OVERLAP_MS;
+
+export function earn(profile, amount, cap, at) {
+  const day = new Date(at).toISOString().slice(0, 10);
+  const used = profile.earnedDay === day ? whole(profile.earnedCoins) : 0;
+  const coins = Math.max(0, Math.min(whole(amount), cap - used));
+  return { coins, earnedDay: day, earnedCoins: used + coins };
+}
