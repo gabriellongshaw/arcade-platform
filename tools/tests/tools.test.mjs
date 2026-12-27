@@ -130,8 +130,8 @@ test('the boardgame bundle gives a board game its shared pieces and a site check
 });
 
 test('the update toast cannot be left doing nothing', () => {
-  const pwa = readFileSync(new URL('../../assets/js/core/pwa.js', import.meta.url), 'utf8');
-  assert.match(pwa, /state === 'activated'/, 'reload when the worker already took over');
+  const pwa = readFileSync(new URL('../../assets/js/components/update-toast.js', import.meta.url), 'utf8');
+  assert.match(pwa, /'activated'/, 'reload when the worker already took over');
   assert.match(pwa, /setTimeout\(reload, \d+\)/, 'reload even if the worker never answers');
   assert.match(pwa, /reg\.waiting === worker/, 'only announce a version that is really waiting');
 });

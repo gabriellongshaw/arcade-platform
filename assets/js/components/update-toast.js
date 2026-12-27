@@ -1,5 +1,18 @@
 let toast = null;
 
+const LATER = 'update-later';
+const GAP = 15000;
+const EVERY = 60000;
+
+const postponed = (value) => {
+  try {
+    if (value === undefined) return sessionStorage.getItem(LATER) === '1';
+    if (value) sessionStorage.setItem(LATER, '1');
+    else sessionStorage.removeItem(LATER);
+  } catch {}
+  return value === true;
+};
+
 const FONT = new URL('../../fonts/ProductSans-Regular.ttf', import.meta.url).href;
 
 const STYLE = `
@@ -17,6 +30,8 @@ const STYLE = `
 .game-update-apply:disabled{opacity:.7;cursor:default}
 .game-update-later{background:var(--soft);color:var(--fg)}
 .game-update-later:hover{background:var(--soft-hover)}
+.game-update.later{gap:0;padding:6px}
+.game-update.later .game-update-apply{min-height:40px}
 @keyframes gameUpdateIn{from{opacity:0;transform:translate(-50%,16px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 @keyframes gameUpdateOut{from{opacity:1;transform:translate(-50%,0) scale(1)}to{opacity:0;transform:translate(-50%,12px) scale(.94)}}
 @media (prefers-reduced-motion:reduce){.game-update,.game-update.leaving{animation:none}.game-update button{transition:none}}
@@ -30,17 +45,10 @@ const make = (tag, className, text) => {
   return node;
 };
 
-function dismissToast(style) {
-  const node = toast;
-  if (!node) return;
-  const done = () => {
-    node.remove();
-    style.remove();
-    if (toast === node) toast = null;
-  };
-  node.classList.add('leaving');
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) done();
-  else setTimeout(done, 200);
+function collapse(apply) {
+  toast.classList.add('later');
+  apply.textContent = 'Update now';
+  toast.replaceChildren(apply);
 }
 
 export function showUpdateToast({ light, dark, onReload }) {
@@ -56,15 +64,73 @@ export function showUpdateToast({ light, dark, onReload }) {
   apply.type = 'button';
   apply.addEventListener('click', () => {
     apply.disabled = true;
-    apply.textContent = 'Updating…';
+    apply.textContent = 'Updating\u2026';
+    postponed(false);
     onReload();
   });
   const dismiss = make('button', 'game-update-later', 'Later');
   dismiss.type = 'button';
-  dismiss.setAttribute('aria-label', 'Dismiss update notice');
-  dismiss.addEventListener('click', () => dismissToast(style));
+  dismiss.addEventListener('click', () => {
+    postponed(true);
+    collapse(apply);
+  });
   toast.append(text, make('div', 'game-update-actions'));
   toast.lastChild.append(apply, dismiss);
+  if (postponed()) collapse(apply);
   document.head.append(style);
   document.body.append(toast);
+}
+
+function applyUpdate(reg, worker) {
+  let reloaded = false;
+  const reload = () => {
+    if (reloaded) return;
+    reloaded = true;
+    location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', reload, { once: true });
+  const waiting = reg.waiting || worker;
+  if (!waiting || ['activating', 'activated', 'redundant'].includes(waiting.state)) return reload();
+  try {
+    waiting.postMessage({ type: 'SKIP_WAITING' });
+  } catch {
+    return reload();
+  }
+  setTimeout(reload, 3000);
+}
+
+function watch(reg, colours) {
+  const check = worker => {
+    if (window.top !== window.self || !worker || worker.state !== 'installed' || !navigator.serviceWorker.controller) return;
+    setTimeout(() => {
+      if (reg.waiting === worker && worker.state === 'installed') showUpdateToast({ ...colours, onReload: () => applyUpdate(reg, worker) });
+    }, 250);
+  };
+  check(reg.waiting);
+  reg.addEventListener('updatefound', () => {
+    const worker = reg.installing;
+    if (worker) worker.addEventListener('statechange', () => check(worker));
+  });
+
+  let last = 0;
+  const poll = () => {
+    if (document.hidden || Date.now() - last < GAP) return;
+    last = Date.now();
+    reg.update().catch(() => {});
+  };
+  poll();
+  setInterval(poll, EVERY);
+  document.addEventListener('visibilitychange', poll);
+  ['focus', 'online', 'pageshow'].forEach(name => window.addEventListener(name, poll));
+}
+
+export function watchServiceWorker(url, colours) {
+  if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+  const go = () =>
+    navigator.serviceWorker
+      .register(url, { updateViaCache: 'none' })
+      .then(reg => watch(reg, colours))
+      .catch(() => {});
+  if (document.readyState === 'complete') go();
+  else window.addEventListener('load', go, { once: true });
 }
