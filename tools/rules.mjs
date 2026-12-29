@@ -24,9 +24,7 @@ export function rulesFor(games) {
       lines.push(
         `    match /${game.id}Profiles/{uid} {`,
         '      allow read: if request.auth != null && request.auth.uid == uid;',
-        '      // The server drops anything not owned on the next sync, so equipping is the only client write.',
-        "      allow update: if request.auth != null && request.auth.uid == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['equipped']);",
-        '      allow create, delete: if false;',
+        '      allow write: if false;',
         '    }'
       );
     }
