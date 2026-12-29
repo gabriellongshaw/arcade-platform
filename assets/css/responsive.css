@@ -209,6 +209,92 @@
   }
 }
 
+@media (orientation: landscape) and (max-height: 560px) {
+  .duel-page.play-page {
+    padding: 8px calc(64px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(64px + env(safe-area-inset-left));
+  }
+  .duel-page .leave-label {
+    display: none;
+  }
+  .duel-page .leave-button {
+    padding: 0;
+  }
+  .duel-page .game-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 320px);
+    grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "board ."
+      "board leaderboard"
+      "board score"
+      "board foot"
+      "board .";
+    justify-content: center;
+    column-gap: 24px;
+  }
+  .duel-page .game-inner > .board-area {
+    grid-area: board;
+    height: 100%;
+  }
+  [data-game="othello"] .duel-page .game-inner > .board-area {
+    width: min(100vh - 24px, 100vw - 400px, 480px);
+    width: min(100dvh - 24px, 100vw - 400px - env(safe-area-inset-left) - env(safe-area-inset-right), 480px);
+  }
+  [data-game="connectfour"] .duel-page .game-inner > .board-area {
+    width: min((100vh - 24px) * 7 / 6, 100vw - 400px, 520px);
+    width: min((100dvh - 24px) * 7 / 6, 100vw - 400px - env(safe-area-inset-left) - env(safe-area-inset-right), 520px);
+  }
+  .duel-page .leaderboard {
+    grid-area: leaderboard;
+    margin-bottom: 8px;
+    padding: 6px 14px;
+  }
+  .duel-page .score-bar {
+    grid-area: score;
+    margin-bottom: 0;
+  }
+  .duel-page .game-foot {
+    grid-area: foot;
+    min-height: 150px;
+  }
+  .duel-page .info,
+  .duel-page .gamebutton-row {
+    margin-top: 8px;
+  }
+}
+
+@media (orientation: portrait) and (max-height: 600px) {
+  .duel-page.play-page {
+    padding-top: calc(58px + env(safe-area-inset-top));
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  .duel-page .leaderboard {
+    margin-bottom: 8px;
+    padding-block: 4px;
+  }
+  .duel-page .score-bar {
+    margin-bottom: 8px;
+  }
+  .duel-page .game-foot {
+    min-height: 154px;
+  }
+  .duel-page .gamebutton-row {
+    margin-top: 8px;
+  }
+}
+
+@media (hover: hover) {
+  [data-game="othello"] .duel-page .cell:hover {
+    background: var(--hover-tint);
+  }
+  [data-game="othello"] .duel-page .cell.valid-move:hover {
+    background: color-mix(in srgb, var(--cell-base) 66%, white);
+  }
+  .duel-page .send-btn:not(:disabled):hover {
+    background: var(--button-bg-hover);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .home-content > *,
   .mode-screen > *,
