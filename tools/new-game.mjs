@@ -57,12 +57,12 @@ writeFileSync(join(out, 'DEVELOPMENT.md'), `# Developing ${name}\n\nStarted from
 const cfgFile = join(out, 'assets/js/game/config.js');
 let cfg = readFileSync(cfgFile, 'utf8');
 cfg = cfg.replace(/guide: true/, 'guide: false');
-cfg = cfg.replace(/gabriellongshaw\/[A-Za-z0-9-]+'/, `gabriellongshaw/${name.replace(/\s+/g, '-')}'`).replace(/apiUrl: '[^']*'/, `apiUrl: 'https://${id}-api.vercel.app/api/game'`).replace(/siteUrl: '[^']*'/, `siteUrl: 'https://www.gabriellongshaw.co.uk/projects/${name.replace(/\s+/g, '-')}/'`);
+cfg = cfg.replace(/gabriellongshaw\/[A-Za-z0-9-]+'/, `gabriellongshaw/${name.replace(/\s+/g, '-').toLowerCase()}'`).replace(/apiUrl: '[^']*'/, `apiUrl: 'https://${id}-api.vercel.app/api/game'`).replace(/siteUrl: '[^']*'/, `siteUrl: 'https://www.gabriellongshaw.co.uk/projects/${name.replace(/\s+/g, '-').toLowerCase()}/'`);
 writeFileSync(cfgFile, cfg);
 
 execFileSync(process.execPath, [join(PLATFORM, 'tools/sync.mjs'), out, '--deploy', ...(lock.platform.ref ? ['--ref', lock.platform.ref] : []), ...(lock.platform.source ? ['--source', lock.platform.source] : [])], { stdio: 'inherit' });
 
-registry.games.push({ id, name, repo: `gabriellongshaw/${name.replace(/\s+/g, '-')}`, url: `https://www.gabriellongshaw.co.uk/projects/${name.replace(/\s+/g, '-')}/`, apiUrl: `https://${id}-api.vercel.app/api/game`, firestore: {} });
+registry.games.push({ id, name, repo: `gabriellongshaw/${name.replace(/\s+/g, '-').toLowerCase()}`, url: `https://www.gabriellongshaw.co.uk/projects/${name.replace(/\s+/g, '-').toLowerCase()}/`, apiUrl: `https://${id}-api.vercel.app/api/game`, firestore: {} });
 writeFileSync(registryFile, JSON.stringify(registry, null, 2));
 
 const launcher = opt('launcher');

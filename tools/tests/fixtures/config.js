@@ -8,7 +8,7 @@ export const GAME = {
   manifestDescription: 'A fast, modern endless runner. Jump, slide and double jump in side view or third person.',
   keywords: 'Dash, endless runner, runner game, third person runner, web game, browser game, Gabriel Longshaw',
   tagline: "Run. Jump. Slide. Don't stop.",
-  siteUrl: 'https://www.gabriellongshaw.co.uk/projects/Dash/',
+  siteUrl: 'https://www.gabriellongshaw.co.uk/projects/dash/',
   preview: { width: 1100, height: 620, alt: 'Dash, a fast endless runner' },
   orientation: 'landscape',
 
@@ -34,7 +34,7 @@ export const GAME = {
     }
   },
 
-  release: { repo: 'gabriellongshaw/Dash', tagPrefix: 'v' },
+  release: { repo: 'gabriellongshaw/dash', tagPrefix: 'v' },
 
   copy: {
     players: 'runners',

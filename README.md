@@ -88,7 +88,7 @@ All games use **one Firebase project** (set in `assets/js/core/cloud.js`) and th
 
 Two things to know:
 
-- **Shared sign-in needs the same origin.** The browser keeps the session per site. Games under `www.example.com/projects/Dash/` and `/Flit/` share it; games on separate domains (`dash.vercel.app`, `flit.vercel.app`) each ask once. The account, username and friends are shared either way.
+- **Shared sign-in needs the same origin.** The browser keeps the session per site. Games under `www.example.com/projects/dash/` and `/flit/` share it; games on separate domains (`dash.vercel.app`, `flit.vercel.app`) each ask once. The account, username and friends are shared either way.
 - Each game has **its own API** (its own Vercel project) running this same server runtime. Every API needs the shared project's `FIREBASE_SERVICE_ACCOUNT`.
 
 ### Migrating an existing game

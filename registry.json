@@ -5,8 +5,8 @@
     {
       "id": "dash",
       "name": "Dash",
-      "repo": "gabriellongshaw/Dash",
-      "url": "https://www.gabriellongshaw.co.uk/projects/Dash/",
+      "repo": "gabriellongshaw/dash",
+      "url": "https://www.gabriellongshaw.co.uk/projects/dash/",
       "apiUrl": "https://dash-gamma-cyan.vercel.app/api/game",
       "firestore": {
         "publicRead": [
@@ -23,64 +23,64 @@
     {
       "id": "flit",
       "name": "Flit",
-      "repo": "gabriellongshaw/Flit",
-      "url": "https://www.gabriellongshaw.co.uk/projects/Flit/",
+      "repo": "gabriellongshaw/flit",
+      "url": "https://www.gabriellongshaw.co.uk/projects/flit/",
       "apiUrl": "https://flit-tau.vercel.app/api/game",
       "firestore": {}
     },
     {
       "id": "snake",
       "name": "Snake",
-      "repo": "gabriellongshaw/Snake",
-      "url": "https://www.gabriellongshaw.co.uk/projects/Snake/",
+      "repo": "gabriellongshaw/snake",
+      "url": "https://www.gabriellongshaw.co.uk/projects/snake/",
       "apiUrl": "https://snake-delta-drab.vercel.app/api/game",
       "firestore": {}
     },
     {
       "id": "nova",
       "name": "Nova",
-      "repo": "gabriellongshaw/Nova",
-      "url": "https://www.gabriellongshaw.co.uk/projects/Nova/",
+      "repo": "gabriellongshaw/nova",
+      "url": "https://www.gabriellongshaw.co.uk/projects/nova/",
       "apiUrl": "https://nova-weld-three.vercel.app/api/game",
       "firestore": {}
     },
     {
       "id": "brix",
       "name": "Brix",
-      "repo": "gabriellongshaw/Brix",
-      "url": "https://www.gabriellongshaw.co.uk/projects/Brix/",
+      "repo": "gabriellongshaw/brix",
+      "url": "https://www.gabriellongshaw.co.uk/projects/brix/",
       "apiUrl": "https://brix-lac.vercel.app/api/game",
       "firestore": {}
     },
     {
       "id": "tower",
       "name": "Tower",
-      "repo": "gabriellongshaw/Tower",
-      "url": "https://www.gabriellongshaw.co.uk/projects/Tower/",
+      "repo": "gabriellongshaw/tower",
+      "url": "https://www.gabriellongshaw.co.uk/projects/tower/",
       "apiUrl": "https://tower-taupe-chi.vercel.app/api/game",
       "firestore": {}
     },
     {
       "id": "drift",
       "name": "Drift",
-      "repo": "gabriellongshaw/Drift",
-      "url": "https://www.gabriellongshaw.co.uk/projects/Drift/",
+      "repo": "gabriellongshaw/drift",
+      "url": "https://www.gabriellongshaw.co.uk/projects/drift/",
       "apiUrl": "https://drift-beta-neon.vercel.app/api/game",
       "firestore": {}
     },
     {
       "id": "connectfour",
       "name": "Connect Four",
-      "repo": "gabriellongshaw/connectfour",
-      "url": "https://www.gabriellongshaw.co.uk/projects/connectfour/",
+      "repo": "gabriellongshaw/connect-four",
+      "url": "https://www.gabriellongshaw.co.uk/projects/connect-four/",
       "apiUrl": "https://connectfour-gray.vercel.app/api/game",
       "firestore": {}
     },
     {
       "id": "othello",
       "name": "Othello",
-      "repo": "gabriellongshaw/Othello",
-      "url": "https://www.gabriellongshaw.co.uk/projects/Othello/",
+      "repo": "gabriellongshaw/othello",
+      "url": "https://www.gabriellongshaw.co.uk/projects/othello/",
       "apiUrl": "https://othello-sandy.vercel.app/api/game",
       "firestore": {}
     }

@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
   mountAccount($('account'));
   mountVersion(document.querySelector('.shop-inner'), { href: '../announcements/' });
 
-  $('about-source').href = `https://github.com/gabriellongshaw/${GAME.name.replace(/ /g, '-')}`;
+  $('about-source').href = `https://github.com/gabriellongshaw/${GAME.name.replace(/ /g, '-').toLowerCase()}`;
 
   mountAudioToggles($('sound-group'));
   mountBlurSetting($('graphics-group'), 'Blur effects');
